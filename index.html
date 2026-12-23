@@ -292,20 +292,24 @@
     .field-input, .field-textarea {
       width: 100%;
       background: var(--bg-subtle);
-      border: 1px solid transparent;
+      border: 1px solid var(--line);
       color: var(--ink-1);
       border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
+      padding: 10px 12px;
+      font-size: 16px;
       outline: none;
       transition: all 0.18s ease;
       font-family: inherit;
+      -webkit-user-select: text;
+      user-select: text;
+      touch-action: manipulation;
+      -webkit-appearance: none;
     }
     .field-input:focus, .field-textarea:focus {
-      border-color: var(--line-strong);
+      border-color: var(--ink-1);
       background: var(--bg-surface);
     }
-    .field-textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+    .field-textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
 
     /* Minimal Toggle Switch */
     .switch {
@@ -810,6 +814,50 @@
     .el-handle-resize { right: -11px; bottom: -11px; cursor: nwse-resize; }
     .el-handle-rotate { left: 50%; top: -30px; transform: translateX(-50%); cursor: grab; }
     .el-handle-delete { right: -11px; top: -11px; background: #18181B; color: #FFFFFF; border-color: #FFFFFF; cursor: pointer; }
+    .el-handle-edit {
+      left: -8px;
+      top: -28px;
+      width: auto;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #171A18;
+      color: #FCFBF8;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Top-Anchored Keyboard-Safe Text Edit Modal */
+    .text-edit-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(8, 8, 10, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 14px 16px;
+    }
+    .text-edit-backdrop.active { display: flex; }
+    .text-edit-sheet {
+      width: min(100%, 420px);
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--float-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: alarmReveal 0.2s ease;
+    }
     .el-rotate-stem {
       position: absolute;
       left: 50%;
@@ -1228,6 +1276,7 @@
         <div class="floating-el-bar" id="floatingElBar">
           <button class="mini-icon-btn" id="btnSelectTitle">主标题</button>
           <button class="mini-icon-btn" id="btnSelectBody">具体内容</button>
+          <button class="mini-icon-btn" id="btnQuickEditText" style="color:var(--accent); font-weight:600;">改字</button>
           <span style="width:1px; height:12px; background:var(--line-strong); margin:0 3px;"></span>
           <button class="mini-icon-btn" id="btnCenterX">居中</button>
           <button class="mini-icon-btn" id="btnLayerUp" title="上移图层">上移</button>
@@ -1251,8 +1300,8 @@
         </div>
         <div class="inspector-tabs" id="inspectorTabs">
           <button class="inspector-tab active" data-tab="content">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>定时</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>内容</span>
           </button>
           <button class="inspector-tab" data-tab="templates">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -1316,6 +1365,26 @@
           <button id="btnAlarmDismiss" class="unlock-action-btn locked" disabled>
             请先阅读并勾选确认
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Anchored Keyboard-Safe Text Editor Modal -->
+    <div id="textEditModal" class="text-edit-backdrop" role="dialog" aria-modal="true">
+      <div class="text-edit-sheet">
+        <div class="flex items-center justify-between">
+          <div class="flex gap-1.5">
+            <button id="modalTabTitle" class="mini-icon-btn active" style="padding:5px 12px;">主标题</button>
+            <button id="modalTabBody" class="mini-icon-btn" style="padding:5px 12px;">具体内容</button>
+          </div>
+          <button id="btnCloseTextModal" class="btn btn-primary" style="padding:5px 14px;">完成</button>
+        </div>
+        <div id="modalTitleWrap">
+          <input type="text" id="modalTitleInput" class="field-input" placeholder="输入主标题，例如：20:00 · 去运动" />
+        </div>
+        <div id="modalBodyWrap" class="hidden">
+          <textarea id="modalBodyInput" class="field-textarea" style="min-height:118px;" placeholder="每行输入一条事项，响铃时可逐项勾选..."></textarea>
+          <div style="font-size:11px; color:var(--ink-3); margin-top:5px;">提示：换行会自动拆分为独立勾选清单项</div>
         </div>
       </div>
     </div>
@@ -2049,7 +2118,8 @@
         const isSel = el.id === selectedId;
         const uid = `${mode}_${el.id}_${idx}`;
         const transform = `translate(-50%, -50%) rotate(${el.rotation || 0}deg) scale(${el.scale || 1})`;
-        const elStyle = `left:${el.x}px; top:${el.y}px; width:${el.w}px; z-index:${el.z || 10}; transform:${transform}; opacity:${el.opacity ?? 1};`;
+        const renderZ = (mode === 'editor' && isSel) ? 95 : (el.z || 10);
+        const elStyle = `left:${el.x}px; top:${el.y}px; width:${el.w}px; z-index:${renderZ}; transform:${transform}; opacity:${el.opacity ?? 1};`;
 
         let inner = '';
         if (el.type === 'title' || el.type === 'body') {
@@ -2106,8 +2176,10 @@
 
         let handles = '';
         if (isSel) {
-          const delBtn = (el.type !== 'title' && el.type !== 'body') ? `<div class="el-handle el-handle-delete" data-handle="delete" title="删除">✕</div>` : '';
-          handles = `<div class="el-selection-box"></div><div class="el-rotate-stem"></div><div class="el-handle el-handle-rotate" data-handle="rotate" title="旋转">↻</div><div class="el-handle el-handle-resize" data-handle="resize" title="缩放">⤢</div>${delBtn}`;
+          const isText = el.type === 'title' || el.type === 'body';
+          const editBtn = isText ? `<div class="el-handle el-handle-edit" data-handle="edit" title="修改文字">✎ 改字</div>` : '';
+          const delBtn = !isText ? `<div class="el-handle el-handle-delete" data-handle="delete" title="删除">✕</div>` : '';
+          handles = `<div class="el-selection-box"></div><div class="el-rotate-stem"></div>${editBtn}<div class="el-handle el-handle-rotate" data-handle="rotate" title="旋转">↻</div><div class="el-handle el-handle-resize" data-handle="resize" title="缩放">⤢</div>${delBtn}`;
         }
         html += `<div class="canvas-el ${mode !== 'editor' ? 'readonly' : ''}" data-el-id="${el.id}" style="${elStyle}">${inner}${handles}</div>`;
       });
@@ -2164,7 +2236,7 @@
             <div class="card-info">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <div>
+                  <div style="cursor:pointer;" data-action="edit" data-id="${rem.id}">
                     <div class="card-time">${escapeHtml(rem.time)}</div>
                     <div class="meta-row">
                       <span>${formatRepeat(rem.repeat)}</span>
@@ -2175,11 +2247,13 @@
                   <button class="switch ${rem.enabled ? 'on' : ''}" data-action="toggle" data-id="${rem.id}" aria-label="开关提醒"></button>
                 </div>
 
-                <div style="font-size:13.5px; font-weight:600; margin-top:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-1);">
-                  ${escapeHtml(titleEl?.text || '未命名')}
-                </div>
-                <div style="font-size:12px; color:var(--ink-2); margin-top:3px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
-                  ${escapeHtml(lines.join(' · ') || '点击编辑具体内容')}
+                <div style="cursor:pointer;" data-action="edit" data-id="${rem.id}">
+                  <div style="font-size:13.5px; font-weight:600; margin-top:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-1);">
+                    ${escapeHtml(titleEl?.text || '未命名')}
+                  </div>
+                  <div style="font-size:12px; color:var(--ink-2); margin-top:3px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                    ${escapeHtml(lines.join(' · ') || '点击编辑具体内容')}
+                  </div>
                 </div>
               </div>
 
@@ -2315,7 +2389,45 @@
     }
     function getSelectedEl() { return uiState.draft ? (uiState.draft.elements.find(e => e.id === uiState.selectedElId) || uiState.draft.elements[0]) : null; }
 
-    /* Pointer Direct Manipulation */
+    /* Top-Anchored Keyboard-Safe Text Editor Modal */
+    let activeTextModalTab = 'title';
+    function openTextEditModal(which = 'title') {
+      if (!uiState.draft) return;
+      activeTextModalTab = which === 'body' ? 'body' : 'title';
+      uiState.selectedElId = activeTextModalTab;
+      const titleEl = uiState.draft.elements.find(e => e.id === 'title');
+      const bodyEl = uiState.draft.elements.find(e => e.id === 'body');
+      const mTitle = document.getElementById('modalTitleInput');
+      const mBody = document.getElementById('modalBodyInput');
+      mTitle.value = titleEl?.text || '';
+      mBody.value = bodyEl?.text || '';
+      syncTextModalTab();
+      document.getElementById('textEditModal').classList.add('active');
+      pushUndo();
+      setTimeout(() => {
+        const target = activeTextModalTab === 'body' ? mBody : mTitle;
+        target.focus();
+        try { target.setSelectionRange(target.value.length, target.value.length); } catch (e) {}
+      }, 40);
+    }
+
+    function syncTextModalTab() {
+      const isBody = activeTextModalTab === 'body';
+      document.getElementById('modalTabTitle').classList.toggle('active', !isBody);
+      document.getElementById('modalTabBody').classList.toggle('active', isBody);
+      document.getElementById('modalTitleWrap').classList.toggle('hidden', isBody);
+      document.getElementById('modalBodyWrap').classList.toggle('hidden', !isBody);
+    }
+
+    function closeTextEditModal() {
+      document.getElementById('textEditModal').classList.remove('active');
+      document.getElementById('modalTitleInput').blur();
+      document.getElementById('modalBodyInput').blur();
+      renderEditorCanvas();
+      if (uiState.inspectorTab === 'content') renderInspector();
+    }
+
+    /* Pointer Direct Manipulation + Direct Tap-to-Edit */
     let dragCtx = null;
     const editorStageEl = document.getElementById('editorStage');
     editorStageEl.addEventListener('pointerdown', (e) => {
@@ -2325,20 +2437,29 @@
       const id = itemEl.dataset.elId, elObj = uiState.draft.elements.find(x => x.id === id);
       if (!elObj) return;
 
+      if (handleEl && handleEl.dataset.handle === 'edit') {
+        e.stopPropagation();
+        e.preventDefault();
+        openTextEditModal(elObj.type === 'body' ? 'body' : 'title');
+        return;
+      }
+
       if (handleEl && handleEl.dataset.handle === 'delete') {
         e.stopPropagation(); pushUndo();
         uiState.draft.elements = uiState.draft.elements.filter(x => x.id !== id);
         uiState.selectedElId = 'title'; renderEditorCanvas(); renderInspector(); return;
       }
-      if (uiState.selectedElId !== id) {
+
+      const wasAlreadySelected = uiState.selectedElId === id;
+      if (!wasAlreadySelected) {
         uiState.selectedElId = id; renderEditorCanvas();
         if (['shape', 'font', 'stickers'].includes(uiState.inspectorTab)) renderInspector();
       }
       const mode = handleEl ? handleEl.dataset.handle : 'move';
       const rect = editorStageEl.getBoundingClientRect();
-      pushUndo();
       dragCtx = {
-        mode, elObj, startX: e.clientX, startY: e.clientY,
+        mode, elObj, wasAlreadySelected, moved: false, undoSaved: false,
+        startX: e.clientX, startY: e.clientY,
         origX: elObj.x, origY: elObj.y, origW: elObj.w, origScale: elObj.scale || 1, origRot: elObj.rotation || 0,
         centerScreenX: rect.left + elObj.x * uiState.editorScale,
         centerScreenY: rect.top + elObj.y * uiState.editorScale,
@@ -2349,6 +2470,13 @@
 
     window.addEventListener('pointermove', (e) => {
       if (!dragCtx || !uiState.draft) return;
+      const dist = Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY);
+      if (dist > 5) {
+        dragCtx.moved = true;
+        if (!dragCtx.undoSaved) { pushUndo(); dragCtx.undoSaved = true; }
+      }
+      if (!dragCtx.moved && dragCtx.mode === 'move') return;
+
       const { mode, elObj } = dragCtx;
       const snapV = document.getElementById('snapV'), snapH = document.getElementById('snapH');
       if (mode === 'move') {
@@ -2377,10 +2505,17 @@
 
     window.addEventListener('pointerup', () => {
       if (!dragCtx) return;
+      const ctx = dragCtx;
       dragCtx = null;
       document.getElementById('snapV').style.display = 'none';
       document.getElementById('snapH').style.display = 'none';
-      if (['shape', 'stickers'].includes(uiState.inspectorTab)) renderInspector();
+
+      // Tap on an already-selected Title or Body opens the top keyboard-safe text editor!
+      if (!ctx.moved && ctx.mode === 'move' && ctx.wasAlreadySelected && (ctx.elObj.type === 'title' || ctx.elObj.type === 'body')) {
+        openTextEditModal(ctx.elObj.type);
+        return;
+      }
+      if (ctx.moved && ['shape', 'stickers'].includes(uiState.inspectorTab)) renderInspector();
     });
 
     /* ============================================================
@@ -2396,7 +2531,23 @@
         const titleEl = rem.elements.find(e => e.id === 'title'), bodyEl = rem.elements.find(e => e.id === 'body');
         body.innerHTML = `
           <div>
-            <div class="section-label"><span>时间与重复</span><span style="font-weight:500;">${formatRepeat(rem.repeat)}</span></div>
+            <div class="section-label">
+              <span>主标题</span>
+              <button id="btnPopEditTitle" class="mini-icon-btn" style="padding:2px 8px; color:var(--accent);">顶部弹窗编辑</button>
+            </div>
+            <input type="text" id="inpTitleText" class="field-input" value="${escapeHtml(titleEl?.text || '')}" placeholder="例如：20:00 · 回归此刻" />
+          </div>
+
+          <div>
+            <div class="section-label">
+              <span>具体内容（换行自动成清单项）</span>
+              <button id="btnPopEditBody" class="mini-icon-btn" style="padding:2px 8px; color:var(--accent);">顶部弹窗编辑</button>
+            </div>
+            <textarea id="inpBodyText" class="field-textarea" placeholder="换行输入每项待办内容...">${escapeHtml(bodyEl?.text || '')}</textarea>
+          </div>
+
+          <div>
+            <div class="section-label"><span>提醒时间与重复</span><span style="font-weight:500;">${formatRepeat(rem.repeat)}</span></div>
             <div class="flex items-center gap-2 mb-2">
               <input type="time" id="inpTime" class="field-input" style="font-size:17px; font-weight:600; width:136px; font-variant-numeric:tabular-nums;" value="${rem.time}" />
               <div class="flex gap-1 flex-1">
@@ -2408,16 +2559,6 @@
             <div class="grid grid-cols-7 gap-1">
               ${WEEKDAYS.map((w, i) => `<button class="pick-tile ${rem.repeat.includes(i) ? 'active' : ''}" data-weekday="${i}" style="padding:6px 0;">${w}</button>`).join('')}
             </div>
-          </div>
-
-          <div>
-            <div class="section-label"><span>主标题</span></div>
-            <input type="text" id="inpTitleText" class="field-input" value="${escapeHtml(titleEl?.text || '')}" placeholder="例如：20:00 · 回归此刻" />
-          </div>
-
-          <div>
-            <div class="section-label"><span>具体内容</span><span style="font-weight:400;">每行独立成项</span></div>
-            <textarea id="inpBodyText" class="field-textarea" placeholder="换行输入每项待办内容...">${escapeHtml(bodyEl?.text || '')}</textarea>
           </div>
 
           <div style="padding:12px; border-radius:12px; background:var(--bg-subtle); border:1px solid var(--line); display:flex; flex-direction:column; gap:11px;">
@@ -2463,6 +2604,8 @@
           </div>
         `;
 
+        body.querySelector('#btnPopEditTitle').addEventListener('click', () => openTextEditModal('title'));
+        body.querySelector('#btnPopEditBody').addEventListener('click', () => openTextEditModal('body'));
         body.querySelector('#inpTime').addEventListener('input', e => { rem.time = e.target.value || '20:00'; syncEditorHeader(); });
         body.querySelectorAll('[data-rpreset]').forEach(btn => btn.addEventListener('click', () => {
           const p = btn.dataset.rpreset;
@@ -3036,6 +3179,31 @@
 
     document.getElementById('btnSelectTitle').addEventListener('click', () => { uiState.selectedElId = 'title'; renderEditorCanvas(); renderInspector(); });
     document.getElementById('btnSelectBody').addEventListener('click', () => { uiState.selectedElId = 'body'; renderEditorCanvas(); renderInspector(); });
+    document.getElementById('btnQuickEditText').addEventListener('click', () => {
+      openTextEditModal(uiState.selectedElId === 'body' ? 'body' : 'title');
+    });
+    document.getElementById('modalTabTitle').addEventListener('click', () => {
+      activeTextModalTab = 'title'; uiState.selectedElId = 'title'; syncTextModalTab();
+      document.getElementById('modalTitleInput').focus();
+    });
+    document.getElementById('modalTabBody').addEventListener('click', () => {
+      activeTextModalTab = 'body'; uiState.selectedElId = 'body'; syncTextModalTab();
+      document.getElementById('modalBodyInput').focus();
+    });
+    document.getElementById('modalTitleInput').addEventListener('input', (e) => {
+      if (!uiState.draft) return;
+      const el = uiState.draft.elements.find(x => x.id === 'title');
+      if (el) { el.text = e.target.value; renderEditorCanvas(); }
+    });
+    document.getElementById('modalBodyInput').addEventListener('input', (e) => {
+      if (!uiState.draft) return;
+      const el = uiState.draft.elements.find(x => x.id === 'body');
+      if (el) { el.text = e.target.value; renderEditorCanvas(); }
+    });
+    document.getElementById('btnCloseTextModal').addEventListener('click', closeTextEditModal);
+    document.getElementById('textEditModal').addEventListener('click', (e) => {
+      if (e.target.id === 'textEditModal') closeTextEditModal();
+    });
     document.getElementById('btnCenterX').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.x = CANVAS_W / 2; renderEditorCanvas(); });
     document.getElementById('btnResetRot').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.rotation = 0; renderEditorCanvas(); });
     document.getElementById('btnLayerUp').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.z = (el.z || 10) + 2; renderEditorCanvas(); });
@@ -3097,7 +3265,8 @@
     });
 
     window.addEventListener('resize', () => {
-      if (uiState.view === 'editor') fitEditorCanvas();
+      const tag = document.activeElement?.tagName;
+      if (uiState.view === 'editor' && tag !== 'INPUT' && tag !== 'TEXTAREA') fitEditorCanvas();
       if (uiState.ringingReminder) fitAlarmStage();
     });
 
