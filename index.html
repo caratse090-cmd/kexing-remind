@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KEXING · 刻醒</title>
+  <meta name="apple-mobile-web-app-title" content="刻醒" />
+  <meta name="theme-color" id="metaThemeColor" content="#F4F3EE" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* Self-contained utility classes (Zero CDN dependency for instant offline iPhone PWA) */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-baseline { align-items: baseline; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-0\.5 { gap: 2px; }
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .grid { display: grid; }
+    .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .grid-cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .min-w-0 { min-width: 0; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-2\.5 { margin-bottom: 10px; }
+    .mb-3 { margin-bottom: 12px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .text-xs { font-size: 12px; line-height: 16px; }
+    /* iPhone standalone safe-area polish */
+    .top-header {
+      padding-top: env(safe-area-inset-top);
+      height: calc(54px + env(safe-area-inset-top));
+    }
+    .inspector-body {
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ================= DUAL-SOUL EDITORIAL DESIGN TOKENS ================= */
+    /* Fresh: Warm Alabaster, Deep Ink, Whisper Botanical Sage (Aesop / Kinfolk) */
+    .app-shell[data-theme="fresh"] {
+      --bg-page: #F4F3EE;
+      --bg-surface: #FCFBF8;
+      --bg-subtle: #ECEAE3;
+      --bg-hover: #E5E2D9;
+      --bg-glass: rgba(244, 243, 238, 0.82);
+      --ink-1: #171A18;
+      --ink-2: #5D635E;
+      --ink-3: #929792;
+      --line: rgba(23, 26, 24, 0.08);
+      --line-strong: rgba(23, 26, 24, 0.16);
+      --cta-bg: #171A18;
+      --cta-ink: #F9F8F4;
+      --cta-hover: #2C312D;
+      --accent: #3A6652;
+      --accent-soft: rgba(58, 102, 82, 0.10);
+      --danger: #B43232;
+      --stage-bg: #EAE8E1;
+      --bezel-bg: #1C1E1C;
+      --bezel-ring: rgba(255, 255, 255, 0.14);
+      --card-shadow: 0 1px 2px rgba(23, 26, 24, 0.04), 0 8px 24px rgba(23, 26, 24, 0.03);
+      --float-shadow: 0 24px 60px rgba(23, 26, 24, 0.14), 0 2px 10px rgba(23, 26, 24, 0.06);
+      --inset-shine: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Wicked: Matte Obsidian, Smoked Velvet, Dried Oxblood & Champagne Gold (Dark Couture) */
+    .app-shell[data-theme="wicked"] {
+      --bg-page: #08080A;
+      --bg-surface: #111114;
+      --bg-subtle: #19181C;
+      --bg-hover: #222026;
+      --bg-glass: rgba(8, 8, 10, 0.84);
+      --ink-1: #F0ECE6;
+      --ink-2: #8E8985;
+      --ink-3: #5B5653;
+      --line: rgba(240, 236, 230, 0.08);
+      --line-strong: rgba(240, 236, 230, 0.16);
+      --cta-bg: #F0ECE6;
+      --cta-ink: #0A090B;
+      --cta-hover: #FFFFFF;
+      --accent: #C0263B;
+      --accent-soft: rgba(192, 38, 59, 0.14);
+      --danger: #D93848;
+      --stage-bg: #050507;
+      --bezel-bg: #1B191E;
+      --bezel-ring: rgba(240, 236, 230, 0.12);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 36px rgba(0, 0, 0, 0.45);
+      --float-shadow: 0 32px 72px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      --inset-shine: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+      color: var(--ink-1);
+      transition: background-color 0.35s ease, color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ultra-subtle atmospheric lighting (never loud) */
+    .app-shell[data-theme="fresh"]::before {
+      content: "";
+      position: fixed;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 640px;
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(130, 168, 146, 0.12) 0%, transparent 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app-shell[data-theme="wicked"]::before {
+      content: "";
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 380px;
+      background: radial-gradient(ellipse at center, rgba(155, 24, 42, 0.16) 0%, transparent 66%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+
+    /* ================= HEADER ================= */
+    .top-header {
+      position: relative;
+      z-index: 20;
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .brand-monogram {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+    }
+    .brand-wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .brand-en {
+      font-family: 'Didot', 'Bodoni 72', 'Songti SC', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--ink-1);
+    }
+    .brand-cn {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    /* Ultra-clean Segmented Mode Switch */
+    .theme-switch {
+      display: inline-flex;
+      padding: 2.5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 4.5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+    .theme-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .theme-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+    }
+
+    /* ================= CONTROLS ================= */
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      user-select: none;
+      box-shadow: var(--inset-shine);
+    }
+    .btn:hover { border-color: var(--line-strong); background: var(--bg-hover); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .btn-primary:hover { background: var(--cta-hover); border-color: transparent; }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-2);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink-1); }
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(185, 28, 46, 0.28);
+      background: transparent;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      color: var(--ink-1);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--line-strong);
+      background: var(--bg-surface);
+    }
+    .field-textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+
+    /* Minimal Toggle Switch */
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-strong);
+      cursor: pointer;
+      transition: all 0.24s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      transition: all 0.24s cubic-bezier(0.32, 1.25, 0.6, 1);
+    }
+    .switch.on {
+      background: var(--cta-bg);
+      border-color: var(--cta-bg);
+    }
+    .switch.on::after {
+      transform: translateX(18px);
+      background: var(--cta-ink);
+    }
+    .app-shell[data-theme="wicked"] .switch.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .app-shell[data-theme="wicked"] .switch.on::after {
+      background: #FFF6F7;
+    }
+
+    /* Ultra-Slim Precision Slider */
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--line-strong);
+      outline: none;
+      margin: 8px 0;
+    }
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      cursor: pointer;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].clean-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    /* ================= HOME VIEW (GALLERY EDITORIAL) ================= */
+    .main-scroll {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      overflow-y: auto;
+      padding: 26px 18px 80px;
+    }
+    .home-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Open Atmospheric Hero Clock (No heavy box!) */
+    .hero-clock-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 6px 2px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 680px) {
+      .hero-clock-block {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-time {
+      font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+      font-size: 52px;
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+    .hero-seconds {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--ink-3);
+      margin-left: 3px;
+    }
+    .hero-next-line {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Section Header */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .list-title {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+
+    /* Reminder Cards Grid */
+    .reminder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .reminder-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--card-shadow), var(--inset-shine);
+      display: flex;
+      gap: 15px;
+      transition: transform 0.22s ease, border-color 0.22s ease, opacity 0.25s ease;
+    }
+    .reminder-card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-2px);
+    }
+    .reminder-card.disabled-card { opacity: 0.5; }
+
+    .thumb-wrap {
+      width: 78px;
+      height: 138px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid var(--line);
+      background: #0D0D0F;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-time {
+      font-size: 31px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--ink-1);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 4px;
+    }
+    .meta-sep { opacity: 0.4; }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* ================= EDITOR VIEW (STUDIO PRECISION) ================= */
+    .editor-layout {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage-bg);
+      background-image: radial-gradient(var(--line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+      padding: 12px 14px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .phone-frame {
+      position: relative;
+      border-radius: 34px;
+      padding: 6px;
+      background: var(--bezel-bg);
+      box-shadow: var(--float-shadow), inset 0 0 0 1px var(--bezel-ring);
+    }
+
+    .phone-screen {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #0A0A0C;
+    }
+
+    .phone-island {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .floating-el-bar {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px 5px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+      max-width: 100%;
+      overflow-x: auto;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .mini-icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 4.5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .mini-icon-btn:hover { background: var(--bg-subtle); color: var(--ink-1); }
+    .mini-icon-btn.active { background: var(--cta-bg); color: var(--cta-ink); }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      width: 376px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 25;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      padding: 4px 10px 0;
+      gap: 2px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .inspector-tab {
+      flex: 1;
+      min-width: 54px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 9px 4px 10px;
+      cursor: pointer;
+      border-bottom: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .inspector-tab:hover { color: var(--ink-2); }
+    .inspector-tab.active {
+      color: var(--ink-1);
+      border-bottom-color: var(--ink-1);
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-toggle-bar { display: none; }
+
+    @media (max-width: 860px) {
+      .editor-layout { flex-direction: column; }
+      .canvas-workspace {
+        flex: 1;
+        padding: 6px 10px 6px;
+        min-height: 240px;
+      }
+      .inspector-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--line);
+        height: 44vh;
+        max-height: 400px;
+        transition: height 0.25s ease;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12);
+      }
+      .inspector-panel.collapsed { height: 56px; }
+      .inspector-panel.collapsed .inspector-body { display: none; }
+      .drawer-toggle-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 0 0;
+        cursor: pointer;
+      }
+      .drawer-pill { width: 32px; height: 3.5px; border-radius: 99px; background: var(--line-strong); }
+      .phone-frame { border-radius: 24px; padding: 4.5px; }
+      .phone-screen { border-radius: 20px; }
+      .phone-island { width: 44px; height: 11px; top: 6px; }
+      .app-shell.in-editor .theme-switch { display: none; }
+      .app-shell.in-editor #editorHeaderInfo { display: none !important; }
+    }
+
+    /* ================= POSTER STAGE (360 x 640 LOGICAL) ================= */
+    .poster-stage {
+      width: 360px;
+      height: 640px;
+      position: relative;
+      overflow: hidden;
+      transform-origin: top left;
+      user-select: none;
+    }
+
+    .poster-bg-layer, .poster-photo-bg, .poster-texture-layer, .poster-dim-layer, .poster-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .poster-photo-bg { background-size: cover; background-position: center; }
+
+    /* Refined Textures */
+    .tex-dots {
+      background-image: radial-gradient(rgba(128, 128, 128, 0.18) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .tex-paper {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.22), transparent 50%),
+        repeating-linear-gradient(0deg, rgba(120,112,100,0.025) 0px, rgba(120,112,100,0.025) 1px, transparent 1px, transparent 3px);
+    }
+    .tex-hazard {
+      background-image: repeating-linear-gradient(-45deg, rgba(192, 38, 59, 0.07) 0px, rgba(192, 38, 59, 0.07) 10px, transparent 10px, transparent 22px);
+    }
+    .tex-stars {
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,0.34) 1px, transparent 1.4px),
+        radial-gradient(circle at 78% 16%, rgba(255,255,255,0.26) 1.2px, transparent 1.6px),
+        radial-gradient(circle at 38% 70%, rgba(255,255,255,0.2) 0.9px, transparent 1.3px),
+        radial-gradient(circle at 86% 68%, rgba(255,255,255,0.3) 1px, transparent 1.5px),
+        radial-gradient(circle at 14% 84%, rgba(255,255,255,0.22) 1px, transparent 1.4px);
+      background-size: 190px 220px;
+    }
+    .tex-ruled {
+      background-image: linear-gradient(transparent 96%, rgba(120, 130, 125, 0.14) 96%);
+      background-size: 100% 30px;
+    }
+    .tex-aurora {
+      background-image:
+        radial-gradient(circle at 16% 18%, rgba(145, 196, 170, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 86% 80%, rgba(212, 180, 131, 0.22) 0%, transparent 46%);
+    }
+
+    /* Draggable Elements */
+    .canvas-el {
+      position: absolute;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-el:active { cursor: grabbing; }
+    .canvas-el.readonly { cursor: default; }
+
+    .el-selection-box {
+      position: absolute;
+      inset: -6px;
+      border: 1px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .el-handle {
+      position: absolute;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid #18181B;
+      color: #18181B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+      z-index: 90;
+    }
+    .el-handle-resize { right: -11px; bottom: -11px; cursor: nwse-resize; }
+    .el-handle-rotate { left: 50%; top: -30px; transform: translateX(-50%); cursor: grab; }
+    .el-handle-delete { right: -11px; top: -11px; background: #18181B; color: #FFFFFF; border-color: #FFFFFF; cursor: pointer; }
+    .el-rotate-stem {
+      position: absolute;
+      left: 50%;
+      top: -15px;
+      width: 1px;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 2px rgba(0,0,0,0.4);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .snap-guide-v { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.85); box-shadow: 0 0 4px rgba(0,0,0,0.45); z-index: 120; pointer-events: none; display: none; }
+    .snap-guide-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.85); box-shadow: 0 0 4px rgba(0,0,0,0.45); z-index: 120; pointer-events: none; display: none; }
+
+    /* Shape Rendering */
+    .shape-box { position: relative; width: 100%; word-break: break-word; overflow-wrap: break-word; }
+    .shape-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .shape-text-content { position: relative; z-index: 2; white-space: pre-wrap; }
+
+    /* Checklist Lines */
+    .check-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .check-item-row.interactive { cursor: pointer; }
+    .check-item-row.interactive:hover { background: rgba(255, 255, 255, 0.08); }
+    .check-item-row.interactive:active { transform: scale(0.985); }
+    .check-item-row.checked { opacity: 0.42; text-decoration: line-through; }
+    .check-box-circle {
+      width: 1.05em;
+      height: 1.05em;
+      min-width: 16px;
+      min-height: 16px;
+      margin-top: 0.22em;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      opacity: 0.8;
+    }
+    .check-item-row.checked .check-box-circle { background: currentColor; opacity: 1; }
+    .check-item-row.checked .check-box-circle svg { stroke: #111; }
+
+    /* Refined Washi Tape & Minimal Devil Horns */
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 64px;
+      height: 18px;
+      background: rgba(235, 232, 224, 0.72);
+      backdrop-filter: blur(4px);
+      border-left: 1px dashed rgba(0, 0, 0, 0.14);
+      border-right: 1px dashed rgba(0, 0, 0, 0.14);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .devil-orn { position: absolute; pointer-events: none; z-index: 4; overflow: visible; }
+    .devil-horn-l { top: -15px; left: 18px; width: 22px; height: 20px; }
+    .devil-horn-r { top: -15px; right: 18px; width: 22px; height: 20px; }
+    .devil-tail { bottom: -9px; right: -12px; width: 30px; height: 22px; }
+
+    /* Photo Frames */
+    .img-frame-wrap { width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+    .img-frame-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
+    .frame-rounded { border-radius: 14px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.22); }
+    .frame-circle { border-radius: 50%; overflow: hidden; aspect-ratio: 1/1; box-shadow: 0 8px 22px rgba(0,0,0,0.22); border: 2px solid rgba(255,255,255,0.7); }
+    .frame-heart { clip-path: url(#clip-heart-mask); }
+    .frame-star { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+    .frame-polaroid { background: #FAF9F6; padding: 7px 7px 24px; border-radius: 2px; box-shadow: 0 12px 28px rgba(0,0,0,0.26); }
+    .frame-stamp { padding: 6px; background: #FAF9F6; box-shadow: 0 8px 20px rgba(0,0,0,0.22); border-radius: 3px; outline: 1.5px dashed rgba(0,0,0,0.18); outline-offset: -4px; }
+    .frame-sticker { border-radius: 16px; border: 4px solid #FAF9F6; overflow: hidden; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.25)); }
+
+    /* ================= INSPECTOR TILES & SWATCHES ================= */
+    .option-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .option-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .option-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+
+    .pick-tile {
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      border-radius: 10px;
+      padding: 7px 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .pick-tile:hover { border-color: var(--line-strong); color: var(--ink-1); }
+    .pick-tile.active {
+      border-color: var(--ink-1);
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.28);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+      padding: 0;
+    }
+    .swatch:hover { transform: scale(1.14); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--ink-1); }
+
+    .font-card {
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink-1);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .font-card:hover { border-color: var(--line-strong); }
+    .font-card.active {
+      border-color: var(--ink-1);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 1px var(--ink-1);
+    }
+
+    .tpl-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-subtle);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .tpl-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+
+    /* ================= FULLSCREEN ALARM TAKEOVER (LIQUID GLASS) ================= */
+    .alarm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: alarmReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .alarm-overlay.active { display: flex; }
+
+    @keyframes alarmReveal {
+      from { opacity: 0; transform: scale(1.025); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-live { animation: subtlePulse 1.3s ease-in-out infinite; }
+
+    .alarm-top-hud {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: 18px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(14, 14, 16, 0.48);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .hud-pill:hover { background: rgba(14, 14, 16, 0.68); }
+
+    .alarm-unlock-dock {
+      position: absolute;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 376px);
+      z-index: 50;
+      background: rgba(14, 14, 17, 0.64);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 14px 16px 14px;
+      color: #F5F3EF;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .countdown-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.88);
+      transition: width 0.25s linear;
+    }
+    .app-shell[data-theme="wicked"] .countdown-fill {
+      background: linear-gradient(90deg, #C0263B, #D4A96A);
+    }
+
+    .unlock-action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .unlock-action-btn.locked {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.48);
+      cursor: not-allowed;
+    }
+    .unlock-action-btn.ready {
+      background: #F6F4EF;
+      color: #111113;
+      box-shadow: 0 6px 24px rgba(255, 255, 255, 0.22);
+    }
+    .app-shell[data-theme="wicked"] .unlock-action-btn.ready {
+      background: #C0263B;
+      color: #FFF6F7;
+      box-shadow: 0 8px 26px rgba(192, 38, 59, 0.45);
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(17, 17, 20, 0.92);
+      backdrop-filter: blur(12px);
+      color: #F5F3EF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      z-index: 12000;
+      white-space: nowrap;
+    }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .svg-defs-hidden { position: absolute; width: 0; height: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs-hidden" aria-hidden="true">
+    <defs>
+      <clipPath id="clip-heart-mask" clipPathUnits="objectBoundingBox">
+        <path d="M 0.5,0.92 C 0.47,0.89 0.05,0.62 0.05,0.32 C 0.05,0.14 0.19,0.04 0.34,0.04 C 0.43,0.04 0.48,0.09 0.5,0.15 C 0.52,0.09 0.57,0.04 0.66,0.04 C 0.81,0.04 0.95,0.14 0.95,0.32 C 0.95,0.62 0.53,0.89 0.5,0.92 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div id="appShell" class="app-shell" data-theme="fresh">
+    <!-- ================= TOP BAR ================= -->
+    <header class="top-header" id="topHeader">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnBackHome" class="btn btn-ghost hidden" style="padding: 6px 10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>返回</span>
+        </button>
+
+        <div id="brandHeader" class="brand-lockup">
+          <div class="brand-monogram" id="brandBadge"></div>
+          <div class="brand-wordmark">
+            <span class="brand-en" id="brandTitle">KEXING</span>
+            <span class="brand-cn" id="brandSub">晨雾</span>
+          </div>
+        </div>
+
+        <div id="editorHeaderInfo" class="hidden items-center gap-2 min-w-0">
+          <span id="editorTimeBadge" style="font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink-1);">20:00</span>
+          <span style="color:var(--line-strong);">/</span>
+          <span id="editorNamePreview" style="font-size:12.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:160px;">晚上八点</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="editorHeaderActions" class="hidden items-center gap-1.5">
+          <button id="btnUndo" class="btn btn-ghost btn-icon" title="撤销">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          </button>
+          <button id="btnTestFromEditor" class="btn" style="padding:6px 12px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+            <span>试响</span>
+          </button>
+          <button id="btnSaveEditor" class="btn btn-primary" style="padding:6px 14px;">保存</button>
+        </div>
+
+        <div class="theme-switch" role="group" aria-label="切换氛围风格">
+          <button class="theme-btn active" id="themeFreshBtn" data-set-theme="fresh">
+            <span class="theme-dot" style="background:#52826B;"></span>清新
+          </button>
+          <button class="theme-btn" id="themeWickedBtn" data-set-theme="wicked">
+            <span class="theme-dot" style="background:#C0263B;"></span>邪恶
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: HOME ================= -->
+    <main id="homeView" class="main-scroll">
+      <div class="home-container">
+        <!-- Serene Editorial Hero Clock -->
+        <section class="hero-clock-block">
+          <div class="flex flex-col gap-2">
+            <div class="hero-eyebrow">
+              <span id="homeLiveDate">DECEMBER 23</span>
+              <span>·</span>
+              <span id="heroMoodTag">QUIET REMINDER</span>
+            </div>
+            <div class="flex items-baseline">
+              <span class="hero-time" id="homeLiveClock">20:00</span>
+              <span class="hero-seconds" id="homeLiveSec">00</span>
+            </div>
+            <div class="hero-next-line">
+              <span class="status-dot"></span>
+              <span id="homeNextInfo">下一条提醒 · 20:00</span>
+              <span id="sim10sBadge" class="hidden" style="color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums;"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGuardToggle" class="btn" title="解锁音频并保持屏幕常亮">
+              <span id="guardDot" style="width:6px; height:6px; border-radius:50%; background:var(--ink-3); display:inline-block;"></span>
+              <span id="guardLabel">响铃守护</span>
+            </button>
+            <button id="btnQuick10s" class="btn" title="10秒后自动触发全屏提醒">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M10 2h4"/></svg>
+              <span>10s 试响</span>
+            </button>
+            <button id="btnCreateReminder" class="btn btn-primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              <span>新建</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Reminders Gallery -->
+        <section>
+          <div class="list-header">
+            <span class="list-title" id="listSectionLabel">定时画面 · SCHEDULE</span>
+            <span id="reminderCountLabel" style="font-size:11.5px; color:var(--ink-3);">3 项</span>
+          </div>
+          <div id="reminderList" class="reminder-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 2: VISUAL STUDIO EDITOR ================= -->
+    <section id="editorView" class="editor-layout hidden">
+      <div class="canvas-workspace" id="canvasWorkspace">
+        <div class="floating-el-bar" id="floatingElBar">
+          <button class="mini-icon-btn" id="btnSelectTitle">主标题</button>
+          <button class="mini-icon-btn" id="btnSelectBody">具体内容</button>
+          <span style="width:1px; height:12px; background:var(--line-strong); margin:0 3px;"></span>
+          <button class="mini-icon-btn" id="btnCenterX">居中</button>
+          <button class="mini-icon-btn" id="btnLayerUp" title="上移图层">上移</button>
+          <button class="mini-icon-btn" id="btnLayerDown" title="下移图层">下移</button>
+          <button class="mini-icon-btn" id="btnResetRot" title="角度归零">0°</button>
+        </div>
+
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-screen" id="phoneScreen">
+            <div class="phone-island"></div>
+            <div class="poster-stage" id="editorStage"></div>
+            <div class="snap-guide-v" id="snapV"></div>
+            <div class="snap-guide-h" id="snapH"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-panel" id="inspectorPanel">
+        <div class="drawer-toggle-bar" id="drawerToggleBar" title="展开或收起控制栏">
+          <div class="drawer-pill"></div>
+        </div>
+        <div class="inspector-tabs" id="inspectorTabs">
+          <button class="inspector-tab active" data-tab="content">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>定时</span>
+          </button>
+          <button class="inspector-tab" data-tab="templates">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>模板</span>
+          </button>
+          <button class="inspector-tab" data-tab="shape">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/></svg>
+            <span>形状</span>
+          </button>
+          <button class="inspector-tab" data-tab="font">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            <span>字体</span>
+          </button>
+          <button class="inspector-tab" data-tab="stickers">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.4 5.4L20 10.5l-4.4 3.8L17 20l-5-3-5 3 1.4-5.7L4 10.5l5.6-2.1z"/></svg>
+            <span>贴纸</span>
+          </button>
+          <button class="inspector-tab" data-tab="bg">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>背景</span>
+          </button>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+    </section>
+
+    <!-- ================= VIEW 3: FULLSCREEN ALARM TAKEOVER ================= -->
+    <div id="alarmOverlay" class="alarm-overlay" aria-modal="true" role="dialog">
+      <div id="alarmFullBg" style="position:absolute; inset:0; z-index:1;"></div>
+
+      <div class="alarm-top-hud">
+        <div class="hud-pill" style="cursor:default;">
+          <span class="pulse-live" style="width:7px; height:7px; border-radius:50%; background:currentColor;"></span>
+          <span id="alarmLiveTime">20:00</span>
+          <span id="alarmSoundStatus" style="opacity:0.7; font-size:11px;">RINGING</span>
+        </div>
+        <button id="btnTempMute" class="hud-pill" title="暂时静音 30 秒，画面与解锁任务保留">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <span id="tempMuteLabel">静音 30s</span>
+        </button>
+      </div>
+
+      <div id="alarmStageHost" style="position:relative; z-index:10; overflow:hidden; flex-shrink:0;">
+        <div class="poster-stage" id="alarmStage"></div>
+      </div>
+
+      <div class="alarm-unlock-dock" id="alarmUnlockDock">
+        <div class="flex items-center justify-between gap-2" style="font-size:12px;">
+          <span id="unlockCountdownText" style="font-weight:500; letter-spacing:0.03em;">阅读倒计时 · 5s</span>
+          <span id="unlockChecklistBadge" style="font-size:11.5px; opacity:0.72; font-variant-numeric:tabular-nums;">0 / 3 已确认</span>
+        </div>
+
+        <div class="countdown-track">
+          <div class="countdown-fill" id="unlockCountdownBar" style="width:0%;"></div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnAlarmSnooze" class="btn" style="background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.82); border-color:rgba(255,255,255,0.14); padding:11px 14px; font-size:12px; box-shadow:none;">
+            稍后 5分
+          </button>
+          <button id="btnAlarmDismiss" class="unlock-action-btn locked" disabled>
+            请先阅读并勾选确认
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="fileImageUpload" accept="image/*" class="hidden" />
+    <input type="file" id="fileBgUpload" accept="image/*" class="hidden" />
+    <input type="file" id="fileFontUpload" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+    <input type="file" id="fileAudioUpload" accept="audio/*" class="hidden" />
+
+    <div id="toastBox" class="toast-box"></div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. CURATED CONSTANTS: FONTS, SHAPES, PALETTES, ART EMBLEMS
+       ============================================================ */
+    const CANVAS_W = 360;
+    const CANVAS_H = 640;
+
+    const FONTS = [
+      // Chinese Fonts (8 styles)
+      { id: 'cn-sans', group: '中文', name: '现代无衬线', sample: '晚上八点 · 准时行动', family: "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif", defaultWeight: 600 },
+      { id: 'cn-heavy', group: '中文', name: '刊物重黑', sample: '此刻执行 · NOW', family: "'PingFang SC', 'Lantinghei SC', 'Heiti SC', 'Arial Black', sans-serif", defaultWeight: 800 },
+      { id: 'cn-song', group: '中文', name: '画廊宋体', sample: '暮色已至 · 回归此刻', family: "'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', Georgia, serif", defaultWeight: 600 },
+      { id: 'cn-kai', group: '中文', name: '温润楷书', sample: '清风徐来 · 莫忘初心', family: "'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'Songti SC', serif", defaultWeight: 500 },
+      { id: 'cn-fang', group: '中文', name: '手札仿宋', sample: '今日契约 · 务必履约', family: "'STFangsong', 'FangSong', 'Songti SC', Georgia, serif", defaultWeight: 500 },
+      { id: 'cn-round', group: '中文', name: '柔和圆体', sample: '记得喝水 · 照顾自己', family: "'Yuanti SC', 'STYuanti', 'Hiragino Maru Gothic ProN', ui-rounded, 'PingFang SC', sans-serif", defaultWeight: 600 },
+      { id: 'cn-hand', group: '中文', name: '随笔手写', sample: '今天也要安静自律', family: "'Hannotate SC', 'HanziPen SC', 'Kaiti SC', 'Bradley Hand', cursive", defaultWeight: 500 },
+      { id: 'cn-mono', group: '中文', name: '精密等宽', sample: '20:00 // TASK READY', family: "'SF Mono', 'Menlo', 'Consolas', 'PingFang SC', monospace", defaultWeight: 600 },
+      // English Fonts (10 styles)
+      { id: 'en-sf', group: 'English', name: 'SF Clean', sample: 'FOCUS AT 20:00', family: "-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif", defaultWeight: 600 },
+      { id: 'en-didot', group: 'English', name: 'Didot Luxury', sample: 'Midnight Ritual', family: "'Didot', 'Bodoni 72', 'Playfair Display', Georgia, serif", defaultWeight: 600 },
+      { id: 'en-bask', group: 'English', name: 'Baskerville', sample: 'Quiet Evening Note', family: "'Baskerville', 'Palatino Linotype', Georgia, serif", defaultWeight: 600 },
+      { id: 'en-futura', group: 'English', name: 'Futura Geo', sample: 'STAY SHARP', family: "'Futura', 'Avenir Next', 'Century Gothic', sans-serif", defaultWeight: 600 },
+      { id: 'en-impact', group: 'English', name: 'Editorial Bold', sample: 'NO EXCUSES', family: "'Impact', 'Avenir Next Condensed', 'Arial Black', sans-serif", defaultWeight: 800 },
+      { id: 'en-snell', group: 'English', name: 'Snell Script', sample: 'Evening Whisper', family: "'Snell Roundhand', 'Brush Script MT', 'Apple Chancery', cursive", defaultWeight: 600 },
+      { id: 'en-marker', group: 'English', name: 'Brush Street', sample: 'DO IT NOW', family: "'Marker Felt', 'Chalkduster', 'Comic Sans MS', cursive", defaultWeight: 600 },
+      { id: 'en-chalk', group: 'English', name: 'Studio Note', sample: 'Daily Ritual', family: "'Chalkboard SE', 'Bradley Hand', 'Marker Felt', cursive", defaultWeight: 600 },
+      { id: 'en-type', group: 'English', name: 'Typewriter', sample: '20:00 · MEMO', family: "'American Typewriter', 'Courier New', monospace", defaultWeight: 600 },
+      { id: 'en-copper', group: 'English', name: 'Copperplate', sample: 'DARK CONTRACT', family: "'Copperplate', 'Optima', 'Times New Roman', serif", defaultWeight: 600 },
+    ];
+
+    const SHAPES = [
+      { id: 'none', name: '无框纯字', svg: '<path d="M6 17L12 5l6 12M8.5 13h7"/>' },
+      { id: 'rounded', name: '圆角卡片', svg: '<rect x="3" y="5" width="18" height="14" rx="4"/>' },
+      { id: 'sharp', name: '建筑方框', svg: '<rect x="3" y="5" width="18" height="14"/>' },
+      { id: 'pill', name: '胶囊徽章', svg: '<rect x="2" y="7" width="20" height="10" rx="5"/>' },
+      { id: 'circle', name: '正圆印记', svg: '<circle cx="12" cy="12" r="8.5"/>' },
+      { id: 'oval', name: '柔椭圆', svg: '<ellipse cx="12" cy="12" rx="9.5" ry="6.5"/>' },
+      { id: 'speech', name: '对话气泡', svg: '<path d="M4 5h16v11H10l-4 4v-4H4z"/>' },
+      { id: 'cloud', name: '柔云廓形', svg: '<path d="M6.5 18h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.5 8.5 4.2 4.2 0 0 0 6.5 18z"/>' },
+      { id: 'sticky', name: '胶带便签', svg: '<rect x="4" y="6" width="16" height="14" rx="1"/><line x1="9" y1="4" x2="15" y2="4"/>' },
+      { id: 'stamp', name: '波浪邮票', svg: '<rect x="4" y="4" width="16" height="16" stroke-dasharray="2.5 2"/>' },
+      { id: 'ticket', name: '复古票根', svg: '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/>' },
+      { id: 'torn', name: '手撕纸边', svg: '<path d="M4 5h16v13l-3 1.5-3-1.5-3 1.5-3-1.5-4 1z"/>' },
+      { id: 'diamond', name: '棱镜菱形', svg: '<polygon points="12 3 21 12 12 21 3 12"/>' },
+      { id: 'hexagon', name: '六边形', svg: '<polygon points="6 4 18 4 22 12 18 20 6 20 2 12"/>' },
+      { id: 'starburst', name: '锋芒星爆', svg: '<polygon points="12 2 14.5 7.5 20.5 6 17.5 11.5 22 15.5 16 16.5 15 22 11 17.5 6 20 7.5 14 2 11.5 7.5 9.5 6 4 10.5 7"/>' },
+      { id: 'devil', name: '暗角魔框', svg: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M7 7L5 3l4 2M17 7l2-4-4 2"/>' },
+    ];
+
+    const SURFACE_FORMS = [
+      { id: 'solid', name: '纯粹哑光' },
+      { id: 'gradient', name: '柔雾渐变' },
+      { id: 'glass', name: '液态玻璃' },
+      { id: 'outline', name: '极细线框' },
+      { id: 'dashed', name: '虚线手札' },
+      { id: 'neon', name: '微光轮廓' },
+      { id: 'brutal', name: '硬影先锋' },
+      { id: 'hazard', name: '斜纹警示' },
+    ];
+
+    const PHOTO_FRAMES = [
+      { id: 'none', name: '原图' },
+      { id: 'rounded', name: '圆角' },
+      { id: 'circle', name: '圆形' },
+      { id: 'heart', name: '心形' },
+      { id: 'star', name: '星形' },
+      { id: 'polaroid', name: '拍立得' },
+      { id: 'stamp', name: '邮票边' },
+      { id: 'sticker', name: '白边贴纸' },
+    ];
+
+    /* Editorial Curated Palette (Aesop / Kinfolk / Dark Couture) */
+    const COLOR_SWATCHES = [
+      '#FCFBF8', '#F2EFE9', '#E6ECE6', '#E4EBF0', '#F2E7E4', '#EFE6D5',
+      '#171A18', '#09090B', '#25332C', '#3A6652', '#526B7A', '#7C6A58',
+      '#B81D33', '#7A1121', '#D4A96A', '#C88D55', '#A8B5A2', '#2E2A30'
+    ];
+
+    const BG_GRADIENTS = [
+      { name: '晨雾瓷白', c1: '#F6F5F0', c2: '#E4ECE5', angle: 155 },
+      { name: '白茶宣纸', c1: '#F7F4EC', c2: '#E9E2D2', angle: 150 },
+      { name: '海盐淡青', c1: '#EFF4F6', c2: '#D4E4EC', angle: 160 },
+      { name: '苔藓深林', c1: '#1E2D26', c2: '#0E1613', angle: 165 },
+      { name: '陶土暖雾', c1: '#F6ECE9', c2: '#E7D1CA', angle: 145 },
+      { name: '浅杏微光', c1: '#FAF5EB', c2: '#EFE0C6', angle: 140 },
+      { name: '暗红天鹅绒', c1: '#23090E', c2: '#080709', angle: 168 },
+      { name: '猩红深渊', c1: '#4D0C17', c2: '#09080A', angle: 160 },
+      { name: '熔金黑曜', c1: '#1C1610', c2: '#09080A', angle: 155 },
+      { name: '烟熏炭黑', c1: '#18181B', c2: '#070709', angle: 170 },
+      { name: '酸涩橄榄黑', c1: '#171912', c2: '#0A0B08', angle: 150 },
+      { name: '午夜墨蓝', c1: '#101824', c2: '#080B10', angle: 160 },
+    ];
+
+    const TEXTURES = [
+      { id: 'none', name: '纯净无纹' },
+      { id: 'aurora', name: '柔雾光晕' },
+      { id: 'paper', name: '美术纸肌理' },
+      { id: 'dots', name: '极细点阵' },
+      { id: 'ruled', name: '手账细线' },
+      { id: 'stars', name: '微尘星光' },
+      { id: 'hazard', name: '暗纹斜线' },
+    ];
+
+    const RINGTONES = [
+      { id: 'chimes', name: '晨露风铃', mood: '清新' },
+      { id: 'piano', name: '暖色电钢', mood: '清新' },
+      { id: 'classic', name: '清脆钟鸣', mood: '通用' },
+      { id: 'pixel', name: '复古脉冲', mood: '先锋' },
+      { id: 'wicked', name: '暗夜低鸣', mood: '邪恶' },
+      { id: 'siren', name: '绯红警讯', mood: '邪恶' },
+    ];
+
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+    /* 24 Editorial Art-Direction Vector Stickers (12 Fresh Gallery + 12 Wicked Couture) */
+    const VECTOR_STICKERS = [
+      // Fresh Editorial Pack (Botanical linework, translucent orbs, minimalist seals)
+      { id: 'botanical-branch', pack: '清新', name: '素描枝叶', svg: `<svg viewBox="0 0 100 100"><path d="M22 84C36 66 56 44 76 16" fill="none" stroke="#3A6652" stroke-width="2.2" stroke-linecap="round"/><path d="M36 66C24 58 22 44 30 36C40 42 44 54 36 66Z" fill="#A8CBB8" fill-opacity="0.45" stroke="#3A6652" stroke-width="1.8"/><path d="M52 48C66 48 76 38 76 28C64 28 54 36 52 48Z" fill="#7BA68F" fill-opacity="0.38" stroke="#3A6652" stroke-width="1.8"/><path d="M46 54C36 42 36 28 46 20C54 30 56 42 46 54Z" fill="#D2E4D9" fill-opacity="0.55" stroke="#3A6652" stroke-width="1.8"/></svg>` },
+      { id: 'dew-orb', pack: '清新', name: '晨露光球', svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="do1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="45%" stop-color="#C8E3D5" stop-opacity="0.65"/><stop offset="100%" stop-color="#4A7A63" stop-opacity="0.2"/></radialGradient></defs><circle cx="50" cy="50" r="36" fill="url(#do1)" stroke="#3A6652" stroke-opacity="0.3" stroke-width="1.4"/><ellipse cx="38" cy="36" rx="9" ry="5" transform="rotate(-32 38 36)" fill="#FFFFFF" opacity="0.85"/></svg>` },
+      { id: 'minimal-sun', pack: '清新', name: '晨曦线条', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="17" fill="#E8C78E" fill-opacity="0.35" stroke="#B68A47" stroke-width="2"/><g stroke="#B68A47" stroke-width="1.8" stroke-linecap="round"><line x1="50" y1="12" x2="50" y2="24"/><line x1="50" y1="76" x2="50" y2="88"/><line x1="12" y1="50" x2="24" y2="50"/><line x1="76" y1="50" x2="88" y2="50"/><line x1="23" y1="23" x2="31" y2="31"/><line x1="69" y1="69" x2="77" y2="77"/><line x1="77" y1="23" x2="69" y2="31"/><line x1="31" y1="69" x2="23" y2="77"/></g></svg>` },
+      { id: 'star-four', pack: '清新', name: '星芒微光', svg: `<svg viewBox="0 0 100 100"><path d="M50 8C51 36 64 49 92 50C64 51 51 64 50 92C49 64 36 51 8 50C36 49 49 36 50 8Z" fill="#C9A46C" fill-opacity="0.28" stroke="#A6824B" stroke-width="1.8" stroke-linejoin="round"/><circle cx="76" cy="24" r="2.6" fill="#A6824B"/><circle cx="24" cy="76" r="2" fill="#3A6652"/></svg>` },
+      { id: 'fresh-seal', pack: '清新', name: '此刻印记', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-10 50 50)"><circle cx="50" cy="50" r="39" fill="none" stroke="#3A6652" stroke-width="1.8"/><circle cx="50" cy="50" r="34" fill="none" stroke="#3A6652" stroke-width="0.9" stroke-dasharray="3 3"/><text x="50" y="47" text-anchor="middle" font-size="13" font-weight="600" fill="#3A6652" letter-spacing="3">此刻</text><line x1="32" y1="54" x2="68" y2="54" stroke="#3A6652" stroke-width="1"/><text x="50" y="66" text-anchor="middle" font-size="8.5" fill="#3A6652" letter-spacing="2">MINDFUL</text></g></svg>` },
+      { id: 'ceramic-cup', pack: '清新', name: '温水茶盏', svg: `<svg viewBox="0 0 100 100"><path d="M38 24Q35 16 40 11M52 22Q49 14 54 9M64 25Q61 18 65 13" fill="none" stroke="#6E7C74" stroke-width="1.6" stroke-linecap="round"/><path d="M26 36H72V58C72 72 62 82 49 82C36 82 26 72 26 58Z" fill="#EFECE4" stroke="#2D3831" stroke-width="2"/><path d="M72 44H79C84 44 87 48 87 53C87 58 84 62 79 62H72" fill="none" stroke="#2D3831" stroke-width="2"/><line x1="20" y1="86" x2="78" y2="86" stroke="#2D3831" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+      { id: 'crescent-calm', pack: '清新', name: '静谧新月', svg: `<svg viewBox="0 0 100 100"><path d="M62 16C40 18 24 36 26 58C28 77 45 89 66 85C49 80 40 65 42 47C44 33 52 22 62 16Z" fill="#D4C29C" fill-opacity="0.45" stroke="#9B8254" stroke-width="1.8" stroke-linejoin="round"/><path d="M72 30L74 37L81 39L74 41L72 48L70 41L63 39L70 37Z" fill="#9B8254"/></svg>` },
+      { id: 'line-cat', pack: '清新', name: '极简白猫', svg: `<svg viewBox="0 0 100 100"><path d="M26 46L24 22L42 33C47 31 53 31 58 33L76 22L74 46C80 54 79 78 50 81C21 78 20 54 26 46Z" fill="#FAF8F4" stroke="#2C332E" stroke-width="2" stroke-linejoin="round"/><path d="M36 53Q40 50 44 53M56 53Q60 50 64 53" fill="none" stroke="#2C332E" stroke-width="1.8" stroke-linecap="round"/><path d="M47 61Q50 64 53 61" fill="none" stroke="#2C332E" stroke-width="1.6" stroke-linecap="round"/><line x1="16" y1="57" x2="29" y2="59" stroke="#2C332E" stroke-width="1.2"/><line x1="84" y1="57" x2="71" y2="59" stroke="#2C332E" stroke-width="1.2"/></svg>` },
+      { id: 'hourglass', pack: '清新', name: '流光沙漏', svg: `<svg viewBox="0 0 100 100"><line x1="28" y1="16" x2="72" y2="16" stroke="#3A6652" stroke-width="2.4" stroke-linecap="round"/><line x1="28" y1="84" x2="72" y2="84" stroke="#3A6652" stroke-width="2.4" stroke-linecap="round"/><path d="M34 16V30C34 40 46 46 50 50C54 46 66 40 66 30V16" fill="none" stroke="#3A6652" stroke-width="2"/><path d="M34 84V70C34 60 46 54 50 50C54 54 66 60 66 70V84" fill="none" stroke="#3A6652" stroke-width="2"/><path d="M39 78H61L50 64Z" fill="#A8CBB8" opacity="0.7"/></svg>` },
+      { id: 'flora-circle', pack: '清新', name: '花环徽章', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#6E8F7D" stroke-width="1.4" stroke-dasharray="2 3"/><path d="M50 22C58 34 58 66 50 78C42 66 42 34 50 22Z" fill="#9AC2AE" fill-opacity="0.28" stroke="#3A6652" stroke-width="1.4"/><path d="M22 50C34 42 66 42 78 50C66 58 34 58 22 50Z" fill="#9AC2AE" fill-opacity="0.28" stroke="#3A6652" stroke-width="1.4"/><circle cx="50" cy="50" r="4" fill="#3A6652"/></svg>` },
+      { id: 'washi-strip', pack: '清新', name: '素色纸胶', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-7 50 50)"><polygon points="8,38 92,38 89,44 93,50 89,56 92,62 8,62 11,56 7,50 11,44" fill="#B7CEBF" fill-opacity="0.65" stroke="#3A6652" stroke-opacity="0.35" stroke-width="1.2"/></g></svg>` },
+      { id: 'done-mark', pack: '清新', name: '极简完成', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#3A6652" fill-opacity="0.12" stroke="#3A6652" stroke-width="1.8"/><path d="M35 51L45 61L66 39" fill="none" stroke="#3A6652" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+
+      // Wicked Dark Couture Pack (Razor-sharp crimson sigils, obsidian silhouettes, gothic luxury)
+      { id: 'devil-sigil', pack: '邪恶', name: '暗角魔徽', svg: `<svg viewBox="0 0 100 100"><path d="M26 38C15 24 19 10 31 15C29 24 34 30 40 32" fill="#991B2E" stroke="#F2D7D9" stroke-opacity="0.7" stroke-width="1.8" stroke-linejoin="round"/><path d="M74 38C85 24 81 10 69 15C71 24 66 30 60 32" fill="#991B2E" stroke="#F2D7D9" stroke-opacity="0.7" stroke-width="1.8" stroke-linejoin="round"/><circle cx="50" cy="56" r="28" fill="#14080B" stroke="#C0263B" stroke-width="2.2"/><path d="M36 49L46 53L37 56Z" fill="#D4A96A"/><path d="M64 49L54 53L63 56Z" fill="#D4A96A"/><path d="M38 68Q50 74 62 68" fill="none" stroke="#C0263B" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'wax-contract', pack: '邪恶', name: '暗红蜡封', svg: `<svg viewBox="0 0 100 100"><path d="M50 10C60 10 66 15 74 17C83 19 88 28 87 38C86 47 92 55 88 64C84 73 76 77 70 84C63 90 54 88 46 89C37 90 27 84 22 76C16 69 11 62 13 51C14 42 12 31 20 24C27 17 40 10 50 10Z" fill="#7F1322" stroke="#C0263B" stroke-width="1.8"/><circle cx="50" cy="50" r="26" fill="#630D19" stroke="#D4A96A" stroke-opacity="0.55" stroke-width="1.3"/><path d="M50 28L55 44L72 44L58 53L63 69L50 59L37 69L42 53L28 44L45 44Z" fill="none" stroke="#D4A96A" stroke-width="1.6" stroke-linejoin="round"/></svg>` },
+      { id: 'no-mercy-stamp', pack: '邪恶', name: '别想逃印', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-11 50 50)"><rect x="8" y="29" width="84" height="42" rx="4" fill="#12070A" fill-opacity="0.82" stroke="#C0263B" stroke-width="2.2"/><rect x="13" y="34" width="74" height="32" rx="2" fill="none" stroke="#C0263B" stroke-opacity="0.55" stroke-width="1"/><text x="50" y="55" text-anchor="middle" font-size="18" font-weight="700" fill="#E84057" letter-spacing="5">别想逃</text></g></svg>` },
+      { id: 'watching-eye', pack: '邪恶', name: '暗夜凝视', svg: `<svg viewBox="0 0 100 100"><path d="M12 50Q50 18 88 50Q50 82 12 50Z" fill="#120B0E" stroke="#D4A96A" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="#991B2E" stroke="#D4A96A" stroke-width="1.4"/><ellipse cx="50" cy="50" rx="3.2" ry="12" fill="#08080A"/><circle cx="45" cy="44" r="2.2" fill="#FFF" opacity="0.7"/></svg>` },
+      { id: 'obsidian-cat', pack: '邪恶', name: '黑曜魔猫', svg: `<svg viewBox="0 0 100 100"><path d="M24 44L20 15L41 29C47 27 53 27 59 29L80 15L76 44C82 54 81 80 50 84C19 80 18 54 24 44Z" fill="#0E0D10" stroke="#D4A96A" stroke-opacity="0.75" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 49L44 53L34 57Z" fill="#D4A96A"/><path d="M68 49L56 53L66 57Z" fill="#D4A96A"/><path d="M47 65L50 68L53 65" fill="none" stroke="#C0263B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'thorn-rose', pack: '邪恶', name: '荆棘红玫瑰', svg: `<svg viewBox="0 0 100 100"><path d="M50 88V48" stroke="#D4A96A" stroke-width="2" stroke-linecap="round"/><path d="M50 68L36 62M50 76L64 70" stroke="#D4A96A" stroke-width="1.8" stroke-linecap="round"/><path d="M50 16C64 16 74 26 74 38C74 50 62 56 50 56C38 56 26 50 26 38C26 26 36 16 50 16Z" fill="#8C1426" stroke="#E04F63" stroke-width="1.6"/><path d="M38 36C42 26 58 26 62 36C58 44 42 44 38 36Z" fill="none" stroke="#F4D3D7" stroke-opacity="0.65" stroke-width="1.4"/><circle cx="50" cy="36" r="5" fill="#C0263B"/></svg>` },
+      { id: 'crimson-flame', pack: '邪恶', name: '绯红幽焰', svg: `<svg viewBox="0 0 100 100"><path d="M52 10C66 28 78 42 75 64C73 80 62 90 50 90C35 90 24 79 25 62C26 48 34 38 38 29C40 39 45 43 47 43C43 29 46 18 52 10Z" fill="#991B2E" stroke="#E04F63" stroke-width="1.8" stroke-linejoin="round"/><path d="M50 44C57 54 62 61 60 73C58 81 54 85 50 85C43 85 38 79 39 70C40 60 45 53 50 44Z" fill="#D4A96A" fill-opacity="0.85"/></svg>` },
+      { id: 'dagger-star', pack: '邪恶', name: '锐星徽记', svg: `<svg viewBox="0 0 100 100"><path d="M50 6L56 42L94 50L56 58L50 94L44 58L6 50L44 42Z" fill="#C0263B" fill-opacity="0.22" stroke="#D4A96A" stroke-width="1.8" stroke-linejoin="round"/><circle cx="50" cy="50" r="6" fill="#C0263B"/></svg>` },
+      { id: 'devil-heart-lux', pack: '邪恶', name: '绯红魔心', svg: `<svg viewBox="0 0 100 100"><path d="M27 25C18 15 21 6 32 11" fill="#7F1322" stroke="#D4A96A" stroke-width="1.6"/><path d="M73 25C82 15 79 6 68 11" fill="#7F1322" stroke="#D4A96A" stroke-width="1.6"/><path d="M50 82C46 78 18 59 18 36C18 24 27 16 38 16C44 16 48 20 50 24C52 20 56 16 62 16C73 16 82 24 82 36C82 59 54 78 50 82Z" fill="#8C1426" stroke="#E04F63" stroke-width="2"/><path d="M68 74Q82 82 87 71" fill="none" stroke="#D4A96A" stroke-width="2" stroke-linecap="round"/><polygon points="83,66 93,68 88,76" fill="#D4A96A"/></svg>` },
+      { id: 'crown-dark', pack: '邪恶', name: '暗夜冠冕', svg: `<svg viewBox="0 0 100 100"><path d="M16 74L22 34L39 50L50 24L61 50L78 34L84 74Z" fill="#181216" stroke="#D4A96A" stroke-width="2.2" stroke-linejoin="round"/><line x1="20" y1="66" x2="80" y2="66" stroke="#C0263B" stroke-width="2.2"/><circle cx="50" cy="18" r="3" fill="#C0263B"/></svg>` },
+      { id: 'now-tag', pack: '邪恶', name: 'NOW封条', svg: `<svg viewBox="0 0 100 100"><g transform="rotate(-6 50 50)"><rect x="8" y="34" width="84" height="32" fill="#C0263B"/><text x="50" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#FAF6F0" letter-spacing="4">NOW</text></g></svg>` },
+      { id: 'eclipse', pack: '邪恶', name: '血月日蚀', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="#991B2E" fill-opacity="0.28" stroke="#C0263B" stroke-width="2"/><circle cx="54" cy="48" r="26" fill="#09080A" stroke="#D4A96A" stroke-opacity="0.4" stroke-width="1"/></svg>` },
+    ];
+
+    const EMOJI_GROUPS = {
+      '提醒': ['⏰', '🔔', '📌', '⚡', '🔥', '🎯', '✅', '📢', '🗓️', '💊', '💧', '🏃', '📖', '🧘', '💻', '🌙'],
+      '清新': ['🌿', '🌱', '🍀', '🌼', '☀️', '☁️', '🌈', '✨', '🍃', '🫧', '🍵', '🍋', '🐱', '🐣', '🦋', '🤍'],
+      '邪恶': ['😈', '👿', '💀', '🖤', '🩸', '👁️', '🕷️', '🦇', '💣', '⚠️', '🚨', '🧨', '🗡️', '⛓️', '🃏', '🐈‍⬛'],
+      '状态': ['💪', '🙌', '👀', '🧠', '💡', '🎉', '🏆', '💯', '❤️', '🧡', '💛', '💚', '🩵', '🩷', '⭐', '🌟'],
+    };
+
+    /* ============================================================
+       2. GALLERY-GRADE TEMPLATES (4 FRESH LUXURY + 4 WICKED COUTURE)
+       ============================================================ */
+    function deepMerge(target, src) {
+      const out = JSON.parse(JSON.stringify(target));
+      for (const k in src) {
+        if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
+          out[k] = deepMerge(out[k], src[k]);
+        } else {
+          out[k] = JSON.parse(JSON.stringify(src[k]));
+        }
+      }
+      return out;
+    }
+
+    function makeDefaultReminder(overrides = {}) {
+      const base = {
+        id: 'rem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        enabled: true,
+        time: '20:00',
+        repeat: [0, 1, 2, 3, 4, 5, 6],
+        ringtone: 'chimes',
+        customAudioUrl: null,
+        customAudioName: '',
+        volume: 0.72,
+        fadeIn: true,
+        unlock: {
+          countdownSec: 5,
+          checklistRequired: true,
+          allowTempMute: true,
+          allowSnooze: true,
+        },
+        bg: {
+          type: 'gradient',
+          color1: '#F6F5F0',
+          color2: '#E3ECE5',
+          angle: 160,
+          texture: 'aurora',
+          imageUrl: '',
+          blur: 4,
+          dim: 0.15,
+        },
+        elements: [
+          {
+            id: 'title',
+            type: 'title',
+            text: '20:00 · 回归此刻',
+            x: 180, y: 196, w: 292, scale: 1, rotation: 0, z: 10,
+            shape: 'none',
+            surface: 'solid',
+            fill1: '#FCFBF8',
+            fill2: '#EAECE7',
+            borderColor: '#3A6652',
+            borderWidth: 0,
+            opacity: 1,
+            padding: 14,
+            fontId: 'cn-song',
+            fontSize: 30,
+            fontWeight: 600,
+            italic: false,
+            letterSpacing: 3,
+            lineHeight: 1.25,
+            align: 'center',
+            textColorMode: 'solid',
+            textColor1: '#18221D',
+            textColor2: '#3A6652',
+            textStrokeWidth: 0,
+            textStrokeColor: '#000000',
+            textShadow: 'none',
+          },
+          {
+            id: 'body',
+            type: 'body',
+            text: '放下手机，换上舒适运动鞋\n去户外快走或慢跑 30 分钟\n回来喝一杯温水，安静拉伸',
+            x: 180, y: 374, w: 292, scale: 1, rotation: 0, z: 11,
+            shape: 'rounded',
+            surface: 'glass',
+            fill1: '#FFFFFF',
+            fill2: '#F5F7F4',
+            borderColor: '#3A6652',
+            borderWidth: 1,
+            opacity: 0.94,
+            padding: 22,
+            fontId: 'cn-sans',
+            fontSize: 15.5,
+            fontWeight: 500,
+            italic: false,
+            letterSpacing: 0.6,
+            lineHeight: 1.75,
+            align: 'left',
+            textColorMode: 'solid',
+            textColor1: '#233029',
+            textColor2: '#3A6652',
+            textStrokeWidth: 0,
+            textStrokeColor: '#FFFFFF',
+            textShadow: 'none',
+          },
+          {
+            id: 'stk_1',
+            type: 'sticker',
+            stickerId: 'botanical-branch',
+            x: 74, y: 112, w: 86, scale: 1, rotation: -6, z: 15, opacity: 0.88, flipX: false,
+          },
+          {
+            id: 'stk_2',
+            type: 'sticker',
+            stickerId: 'fresh-seal',
+            x: 282, y: 492, w: 74, scale: 1, rotation: 0, z: 16, opacity: 0.82, flipX: false,
+          }
+        ]
+      };
+      return deepMerge(base, overrides);
+    }
+
+    const BUILTIN_TEMPLATES = [
+      // 4 Fresh Luxury Editorial
+      {
+        id: 'tpl_fresh_mist',
+        name: '晨雾画廊',
+        mood: '清新',
+        ringtone: 'chimes',
+        bg: { type: 'gradient', color1: '#F6F5F0', color2: '#E3ECE5', angle: 160, texture: 'aurora', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 196, w: 292, scale: 1, rotation: 0, shape: 'none', surface: 'solid', fill1: '#FCFBF8', fill2: '#EAECE7', borderColor: '#3A6652', borderWidth: 0, opacity: 1, padding: 14, fontId: 'cn-song', fontSize: 30, fontWeight: 600, letterSpacing: 3, align: 'center', textColorMode: 'solid', textColor1: '#18221D', textShadow: 'none' },
+        bodyStyle: { x: 180, y: 374, w: 292, scale: 1, rotation: 0, shape: 'rounded', surface: 'glass', fill1: '#FFFFFF', fill2: '#F5F7F4', borderColor: '#3A6652', borderWidth: 1, opacity: 0.94, padding: 22, fontId: 'cn-sans', fontSize: 15.5, fontWeight: 500, letterSpacing: 0.6, align: 'left', textColorMode: 'solid', textColor1: '#233029', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'botanical-branch', x: 74, y: 112, w: 86, rotation: -6, opacity: 0.88 },
+          { type: 'sticker', stickerId: 'fresh-seal', x: 282, y: 492, w: 74, rotation: 0, opacity: 0.82 }
+        ]
+      },
+      {
+        id: 'tpl_fresh_tea',
+        name: '白茶手札',
+        mood: '清新',
+        ringtone: 'piano',
+        bg: { type: 'gradient', color1: '#F7F4EC', color2: '#EAE2D2', angle: 155, texture: 'paper', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 184, w: 266, scale: 1, rotation: 0, shape: 'pill', surface: 'outline', fill1: '#FAF7F0', fill2: '#EFE8DA', borderColor: '#7C6A58', borderWidth: 1.2, opacity: 1, padding: 14, fontId: 'cn-kai', fontSize: 25, fontWeight: 600, letterSpacing: 2.5, align: 'center', textColorMode: 'solid', textColor1: '#2E261E', textShadow: 'none' },
+        bodyStyle: { x: 180, y: 382, w: 288, scale: 1, rotation: 0, shape: 'sticky', surface: 'solid', fill1: '#FCFBF7', fill2: '#F5F1E6', borderColor: '#D6CCB9', borderWidth: 1, opacity: 0.98, padding: 22, fontId: 'cn-fang', fontSize: 16, fontWeight: 500, letterSpacing: 0.6, align: 'left', textColorMode: 'solid', textColor1: '#302820', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'minimal-sun', x: 286, y: 112, w: 68, rotation: 0, opacity: 0.85 },
+          { type: 'sticker', stickerId: 'ceramic-cup', x: 78, y: 498, w: 66, rotation: -5, opacity: 0.85 }
+        ]
+      },
+      {
+        id: 'tpl_fresh_sea',
+        name: '海盐邮笺',
+        mood: '清新',
+        ringtone: 'chimes',
+        bg: { type: 'gradient', color1: '#EFF4F7', color2: '#D7E5EE', angle: 165, texture: 'ruled', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 186, w: 286, scale: 1, rotation: 0, shape: 'sharp', surface: 'solid', fill1: '#1E2D38', fill2: '#2C4252', borderColor: '#1E2D38', borderWidth: 0, opacity: 0.96, padding: 16, fontId: 'en-didot', fontSize: 26, fontWeight: 600, letterSpacing: 2, align: 'center', textColorMode: 'solid', textColor1: '#F7FAFC', textShadow: 'none' },
+        bodyStyle: { x: 180, y: 386, w: 290, scale: 1, rotation: 0, shape: 'stamp', surface: 'solid', fill1: '#FDFEFE', fill2: '#F4F8FA', borderColor: '#B5CAD7', borderWidth: 1.5, opacity: 0.98, padding: 24, fontId: 'cn-sans', fontSize: 15.5, fontWeight: 500, letterSpacing: 0.4, align: 'left', textColorMode: 'solid', textColor1: '#1E2D38', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'dew-orb', x: 76, y: 108, w: 64, rotation: 0, opacity: 0.85 },
+          { type: 'sticker', stickerId: 'star-four', x: 288, y: 496, w: 58, rotation: 8, opacity: 0.85 }
+        ]
+      },
+      {
+        id: 'tpl_fresh_moss',
+        name: '静谧深林',
+        mood: '清新',
+        ringtone: 'piano',
+        bg: { type: 'gradient', color1: '#1D2C25', color2: '#0D1512', angle: 165, texture: 'stars', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 194, w: 296, scale: 1, rotation: 0, shape: 'none', surface: 'solid', fill1: '#1D2C25', fill2: '#0D1512', borderColor: '#9AC2AE', borderWidth: 0, opacity: 1, padding: 12, fontId: 'en-didot', fontSize: 29, fontWeight: 600, letterSpacing: 2.5, align: 'center', textColorMode: 'gradient', textColor1: '#F2EFE9', textColor2: '#A8CBB8', textShadow: 'soft' },
+        bodyStyle: { x: 180, y: 382, w: 292, scale: 1, rotation: 0, shape: 'ticket', surface: 'glass', fill1: '#E6ECE6', fill2: '#C8DCD0', borderColor: '#9AC2AE', borderWidth: 1, opacity: 0.9, padding: 24, fontId: 'cn-song', fontSize: 15.5, fontWeight: 500, letterSpacing: 0.8, align: 'left', textColorMode: 'solid', textColor1: '#ECEEEB', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'crescent-calm', x: 284, y: 112, w: 62, rotation: 0, opacity: 0.85 },
+          { type: 'sticker', stickerId: 'flora-circle', x: 76, y: 498, w: 62, rotation: 0, opacity: 0.72 }
+        ]
+      },
+
+      // 4 Wicked Dark Couture
+      {
+        id: 'tpl_wicked_velvet',
+        name: '暗红契约',
+        mood: '邪恶',
+        ringtone: 'wicked',
+        bg: { type: 'gradient', color1: '#22080E', color2: '#080709', angle: 168, texture: 'stars', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 196, w: 296, scale: 1, rotation: 0, shape: 'devil', surface: 'glass', fill1: '#4A0C18', fill2: '#1C060B', borderColor: '#C0263B', borderWidth: 1.4, opacity: 0.98, padding: 18, fontId: 'cn-song', fontSize: 25, fontWeight: 700, letterSpacing: 2.5, align: 'center', textColorMode: 'solid', textColor1: '#F5EFEA', textShadow: 'crimson' },
+        bodyStyle: { x: 180, y: 386, w: 294, scale: 1, rotation: 0, shape: 'sharp', surface: 'outline', fill1: '#120C0F', fill2: '#120C0F', borderColor: '#C0263B', borderWidth: 1, opacity: 0.95, padding: 20, fontId: 'cn-sans', fontSize: 15, fontWeight: 500, letterSpacing: 0.6, align: 'left', textColorMode: 'solid', textColor1: '#E9E2DC', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'wax-contract', x: 74, y: 498, w: 64, rotation: -6, opacity: 0.9 },
+          { type: 'sticker', stickerId: 'no-mercy-stamp', x: 268, y: 496, w: 94, rotation: -8, opacity: 0.88 },
+          { type: 'sticker', stickerId: 'dagger-star', x: 288, y: 110, w: 54, rotation: 0, opacity: 0.82 }
+        ]
+      },
+      {
+        id: 'tpl_wicked_nocturne',
+        name: '暗夜凝视',
+        mood: '邪恶',
+        ringtone: 'wicked',
+        bg: { type: 'gradient', color1: '#191410', color2: '#08080A', angle: 160, texture: 'stars', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 190, w: 294, scale: 1, rotation: 0, shape: 'none', surface: 'solid', fill1: '#111', fill2: '#111', borderColor: '#D4A96A', borderWidth: 0, opacity: 1, padding: 12, fontId: 'en-copper', fontSize: 26, fontWeight: 600, letterSpacing: 3, align: 'center', textColorMode: 'gradient', textColor1: '#F6E6C9', textColor2: '#C99A58', textShadow: 'soft' },
+        bodyStyle: { x: 180, y: 384, w: 290, scale: 1, rotation: 0, shape: 'rounded', surface: 'glass', fill1: '#1D1814', fill2: '#120F0D', borderColor: '#D4A96A', borderWidth: 1, opacity: 0.94, padding: 22, fontId: 'cn-song', fontSize: 15.5, fontWeight: 500, letterSpacing: 0.8, align: 'left', textColorMode: 'solid', textColor1: '#EFE8DC', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'watching-eye', x: 180, y: 112, w: 74, rotation: 0, opacity: 0.88 },
+          { type: 'sticker', stickerId: 'obsidian-cat', x: 282, y: 500, w: 68, rotation: 4, opacity: 0.9 }
+        ]
+      },
+      {
+        id: 'tpl_wicked_editorial',
+        name: '绯红宣言',
+        mood: '邪恶',
+        ringtone: 'siren',
+        bg: { type: 'gradient', color1: '#3D0913', color2: '#080709', angle: 165, texture: 'hazard', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 188, w: 296, scale: 1, rotation: 0, shape: 'sharp', surface: 'solid', fill1: '#C0263B', fill2: '#8C1426', borderColor: '#F5EFEA', borderWidth: 0, opacity: 1, padding: 16, fontId: 'en-impact', fontSize: 27, fontWeight: 800, letterSpacing: 2, align: 'center', textColorMode: 'solid', textColor1: '#FAF6F0', textShadow: 'none' },
+        bodyStyle: { x: 180, y: 386, w: 294, scale: 1, rotation: 0, shape: 'torn', surface: 'solid', fill1: '#110F12', fill2: '#181419', borderColor: '#C0263B', borderWidth: 1.4, opacity: 0.96, padding: 20, fontId: 'cn-mono', fontSize: 14.5, fontWeight: 600, letterSpacing: 0.4, align: 'left', textColorMode: 'solid', textColor1: '#F0ECE6', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'now-tag', x: 76, y: 112, w: 78, rotation: -6, opacity: 0.95 },
+          { type: 'sticker', stickerId: 'eclipse', x: 284, y: 498, w: 66, rotation: 0, opacity: 0.85 }
+        ]
+      },
+      {
+        id: 'tpl_wicked_thorn',
+        name: '黑曜荆棘',
+        mood: '邪恶',
+        ringtone: 'pixel',
+        bg: { type: 'gradient', color1: '#141316', color2: '#070709', angle: 170, texture: 'dots', imageUrl: '', blur: 0, dim: 0 },
+        titleStyle: { x: 180, y: 188, w: 290, scale: 1, rotation: -1, shape: 'sharp', surface: 'brutal', fill1: '#EFECE6', fill2: '#E4DFD6', borderColor: '#C0263B', borderWidth: 2, opacity: 1, padding: 16, fontId: 'cn-heavy', fontSize: 25, fontWeight: 800, letterSpacing: 1.5, align: 'center', textColorMode: 'solid', textColor1: '#0A090B', textShadow: 'none' },
+        bodyStyle: { x: 180, y: 386, w: 290, scale: 1, rotation: 0.6, shape: 'sharp', surface: 'outline', fill1: '#111', fill2: '#111', borderColor: '#5B5653', borderWidth: 1.2, opacity: 0.96, padding: 20, fontId: 'cn-sans', fontSize: 15, fontWeight: 500, letterSpacing: 0.5, align: 'left', textColorMode: 'solid', textColor1: '#EFECE6', textShadow: 'none' },
+        stickers: [
+          { type: 'sticker', stickerId: 'thorn-rose', x: 284, y: 114, w: 68, rotation: 10, opacity: 0.9 },
+          { type: 'sticker', stickerId: 'crown-dark', x: 74, y: 498, w: 64, rotation: -8, opacity: 0.85 }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       3. STORAGE LAYER (IndexedDB + localStorage fallback)
+       ============================================================ */
+    const DB_KEY = 'kexing_editorial_v2';
+    const Storage = {
+      async load() {
+        try { const v = await this._idbGet(DB_KEY); if (v) return v; } catch (e) {}
+        try { const raw = localStorage.getItem(DB_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+      },
+      async save(data) {
+        try { await this._idbSet(DB_KEY, data); } catch (e) {
+          try { localStorage.setItem(DB_KEY, JSON.stringify(data)); } catch (err) {}
+        }
+      },
+      _openDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject('no idb');
+          const req = indexedDB.open('kexing_v2_db', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('kv');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async _idbGet(key) {
+        const db = await this._openDB();
+        return new Promise((resolve, reject) => {
+          const r = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+          r.onsuccess = () => resolve(r.result);
+          r.onerror = () => reject(r.error);
+        });
+      },
+      async _idbSet(key, val) {
+        const db = await this._openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    };
+
+    /* ============================================================
+       4. WEB AUDIO ENGINE
+       ============================================================ */
+    const SoundEngine = {
+      ctx: null, loopTimer: null, masterGain: null, audioEl: null, isPlaying: false, mutedUntil: 0,
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      playClick(pitch = 680) {
+        const ctx = this.ensureCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 1.25, now + 0.05);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      },
+      playDoneChime() {
+        const ctx = this.ensureCtx(); if (!ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const t = ctx.currentTime + i * 0.07;
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      },
+      startRing(reminder, previewOnly = false) {
+        this.stop();
+        const ctx = this.ensureCtx();
+        this.isPlaying = true;
+        this.mutedUntil = 0;
+
+        if (reminder.customAudioUrl && reminder.ringtone === 'custom') {
+          const el = new Audio(reminder.customAudioUrl);
+          el.loop = !previewOnly;
+          el.volume = reminder.fadeIn && !previewOnly ? 0.14 : (reminder.volume ?? 0.72);
+          el.play().catch(() => {});
+          this.audioEl = el;
+          if (reminder.fadeIn && !previewOnly) {
+            let v = 0.14; const target = reminder.volume ?? 0.72;
+            this.loopTimer = setInterval(() => {
+              if (!this.audioEl) return;
+              v = Math.min(target, v + 0.08);
+              this.audioEl.volume = Date.now() < this.mutedUntil ? 0 : v;
+            }, 600);
+          }
+          if (previewOnly) setTimeout(() => this.stop(), 3000);
+          return;
+        }
+        if (!ctx) return;
+        this.masterGain = ctx.createGain();
+        const targetVol = Math.max(0.08, Math.min(1, reminder.volume ?? 0.72));
+        if (reminder.fadeIn && !previewOnly) {
+          this.masterGain.gain.setValueAtTime(0.12, ctx.currentTime);
+          this.masterGain.gain.linearRampToValueAtTime(targetVol, ctx.currentTime + 7);
+        } else {
+          this.masterGain.gain.setValueAtTime(targetVol, ctx.currentTime);
+        }
+        this.masterGain.connect(ctx.destination);
+
+        const playPattern = () => {
+          if (!this.isPlaying || !this.ctx || !this.masterGain || Date.now() < this.mutedUntil) return;
+          const now = this.ctx.currentTime;
+          const id = reminder.ringtone || 'chimes';
+          if (id === 'chimes') {
+            [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+              this._note(now + i * 0.16, f, 0.55, 'sine', 0.28);
+              this._note(now + i * 0.16, f * 2, 0.24, 'triangle', 0.07);
+            });
+          } else if (id === 'piano') {
+            [[349.23, 440, 523.25], [329.63, 392, 493.88], [293.66, 349.23, 440], [261.63, 329.63, 392]].forEach((ch, ci) => {
+              ch.forEach(f => this._note(now + ci * 0.42, f, 0.48, 'triangle', 0.15));
+            });
+          } else if (id === 'classic') {
+            [0, 0.16, 0.32, 0.65, 0.81, 0.97].forEach(dt => {
+              this._note(now + dt, 1046.5, 0.11, 'triangle', 0.32);
+              this._note(now + dt, 1567.98, 0.09, 'sine', 0.14);
+            });
+          } else if (id === 'pixel') {
+            [523.25, 659.25, 783.99, 659.25, 1046.5, 783.99].forEach((f, i) => this._note(now + i * 0.14, f, 0.11, 'square', 0.14));
+          } else if (id === 'wicked') {
+            [146.83, 174.61, 164.81, 138.59].forEach((f, i) => this._note(now + i * 0.34, f, 0.32, 'sawtooth', 0.17, 420));
+            this._note(now + 0.12, 880, 0.22, 'sine', 0.22);
+            this._note(now + 0.80, 932.33, 0.28, 'sine', 0.24);
+          } else if (id === 'siren') {
+            for (let i = 0; i < 2; i++) {
+              const t = now + i * 0.72;
+              const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), flt = this.ctx.createBiquadFilter();
+              osc.type = 'sawtooth'; flt.type = 'lowpass'; flt.frequency.value = 1350;
+              osc.frequency.setValueAtTime(580, t);
+              osc.frequency.linearRampToValueAtTime(900, t + 0.34);
+              osc.frequency.linearRampToValueAtTime(580, t + 0.68);
+              g.gain.setValueAtTime(0.01, t); g.gain.linearRampToValueAtTime(0.22, t + 0.08); g.gain.linearRampToValueAtTime(0.01, t + 0.68);
+              osc.connect(flt).connect(g).connect(this.masterGain);
+              osc.start(t); osc.stop(t + 0.7);
+            }
+          }
+          if (!previewOnly && navigator.vibrate) try { navigator.vibrate([200, 120, 200]); } catch (e) {}
+        };
+        playPattern();
+        if (previewOnly) setTimeout(() => this.stop(), 1800);
+        else this.loopTimer = setInterval(playPattern, 1800);
+      },
+      _note(start, freq, dur, type = 'sine', amp = 0.22, lowpass = 0) {
+        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(0.001, start); g.gain.linearRampToValueAtTime(amp, start + 0.015); g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        if (lowpass) {
+          const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = lowpass;
+          osc.connect(flt).connect(g).connect(this.masterGain);
+        } else osc.connect(g).connect(this.masterGain);
+        osc.start(start); osc.stop(start + dur + 0.02);
+      },
+      tempMute(sec = 30) {
+        this.mutedUntil = Date.now() + sec * 1000;
+        if (this.audioEl) this.audioEl.volume = 0;
+        if (this.masterGain && this.ctx) { this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime); this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime); }
+      },
+      unmute(vol = 0.72) {
+        this.mutedUntil = 0;
+        if (this.audioEl) this.audioEl.volume = vol;
+        if (this.masterGain && this.ctx) this.masterGain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      },
+      stop() {
+        this.isPlaying = false; this.mutedUntil = 0;
+        if (this.loopTimer) { clearInterval(this.loopTimer); this.loopTimer = null; }
+        if (this.audioEl) { try { this.audioEl.pause(); this.audioEl.currentTime = 0; } catch (e) {} this.audioEl = null; }
+        if (this.masterGain) { try { this.masterGain.disconnect(); } catch (e) {} this.masterGain = null; }
+        if (navigator.vibrate) try { navigator.vibrate(0); } catch (e) {}
+      }
+    };
+
+    /* ============================================================
+       5. STATE & STARTER REMINDERS
+       ============================================================ */
+    let appState = { theme: 'fresh', reminders: [], userTemplates: [], customFonts: [] };
+    let uiState = {
+      view: 'home', editingId: null, draft: null, undoStack: [], selectedElId: 'title',
+      inspectorTab: 'content', drawerCollapsed: false, editorScale: 1, guardActive: false,
+      wakeLock: null, lastTriggeredMinute: '', simTimerId: null, simSecondsLeft: 0,
+      ringingReminder: null, countdownLeft: 0, countdownTotal: 0, checkedLines: new Set(),
+      alarmInterval: null, tempMuteLeft: 0, snoozeTimeout: null, emojiGroup: '提醒',
+    };
+
+    function applyTemplateToReminder(rem, tpl, keepText = true) {
+      const oldTitle = rem.elements.find(e => e.id === 'title');
+      const oldBody = rem.elements.find(e => e.id === 'body');
+      rem.bg = JSON.parse(JSON.stringify(tpl.bg));
+      if (tpl.ringtone) rem.ringtone = tpl.ringtone;
+      const newTitle = { ...oldTitle, ...JSON.parse(JSON.stringify(tpl.titleStyle)), id: 'title', type: 'title', text: keepText && oldTitle ? oldTitle.text : (oldTitle?.text || '20:00 · 回归此刻'), z: 10 };
+      const newBody = { ...oldBody, ...JSON.parse(JSON.stringify(tpl.bodyStyle)), id: 'body', type: 'body', text: keepText && oldBody ? oldBody.text : (oldBody?.text || '第一件要做的事\n第二件要做的事'), z: 11 };
+      const newStickers = (tpl.stickers || []).map((s, idx) => ({
+        id: 'stk_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+        type: s.type || 'sticker', stickerId: s.stickerId, emoji: s.emoji, imageUrl: s.imageUrl, frame: s.frame || 'none',
+        x: s.x, y: s.y, w: s.w || 68, scale: s.scale || 1, rotation: s.rotation || 0, z: 15 + idx, opacity: s.opacity ?? 0.9, flipX: !!s.flipX,
+      }));
+      rem.elements = [newTitle, newBody, ...newStickers];
+    }
+
+    function buildStarterReminders() {
+      const r1 = makeDefaultReminder({ id: 'rem_8pm_fresh', time: '20:00', repeat: [0,1,2,3,4,5,6], ringtone: 'chimes' });
+
+      const r2 = makeDefaultReminder({
+        id: 'rem_8pm_wicked', time: '20:00', enabled: false, repeat: [1,2,3,4,5], ringtone: 'wicked',
+        unlock: { countdownSec: 6, checklistRequired: true, allowTempMute: true, allowSnooze: true },
+      });
+      applyTemplateToReminder(r2, BUILTIN_TEMPLATES[4], false);
+      r2.elements.find(e => e.id === 'title').text = '20:00 · 别再拖延';
+      r2.elements.find(e => e.id === 'body').text = '立刻关闭短视频，停止内耗\n完成今晚的 30 分钟深度复盘\n喝完桌上那杯水再离开书桌';
+
+      const r3 = makeDefaultReminder({
+        id: 'rem_2230_sleep', time: '22:30', enabled: true, repeat: [0,1,2,3,4,5,6], ringtone: 'piano',
+        unlock: { countdownSec: 4, checklistRequired: true, allowTempMute: true, allowSnooze: true },
+      });
+      applyTemplateToReminder(r3, BUILTIN_TEMPLATES[3], false);
+      r3.elements.find(e => e.id === 'title').text = 'NIGHT RITUAL';
+      r3.elements.find(e => e.id === 'body').text = '调暗室内灯光，远离蓝光屏幕\n将手机放置于床边一米以外\n深呼吸三次，进入静谧睡眠';
+
+      return [r1, r2, r3];
+    }
+
+    /* ============================================================
+       6. POSTER RENDERER
+       ============================================================ */
+    function getFontFamily(fontId) {
+      const f = FONTS.find(x => x.id === fontId) || appState.customFonts.find(x => x.id === fontId);
+      return (f ? f.family : FONTS[0].family).replace(/"/g, "'");
+    }
+
+    function buildBgStyle(bg) {
+      if (bg.type === 'solid') return bg.color1 || '#111111';
+      if (bg.type === 'gradient') return `linear-gradient(${bg.angle ?? 155}deg, ${bg.color1 || '#F6F5F0'}, ${bg.color2 || '#E3ECE5'})`;
+      return bg.color1 || '#111111';
+    }
+
+    function getShapePadding(shape, basePad = 16) {
+      const p = Number(basePad ?? 16);
+      if (shape === 'none') return `${Math.max(4, Math.round(p * 0.4))}px ${Math.max(6, Math.round(p * 0.5))}px`;
+      if (shape === 'cloud') return `${p + 14}px ${p + 18}px`;
+      if (shape === 'starburst') return `${p + 18}px ${p + 18}px`;
+      if (shape === 'diamond') return `${p + 18}px ${p + 24}px`;
+      if (shape === 'hexagon') return `${p + 10}px ${p + 22}px`;
+      if (shape === 'devil') return `${p}px ${p + 6}px`;
+      if (shape === 'speech') return `${p}px ${p + 4}px ${p + 12}px`;
+      if (shape === 'stamp' || shape === 'ticket') return `${p + 6}px ${p + 10}px`;
+      if (shape === 'circle') return `${p + 16}px`;
+      return `${p}px ${p + 4}px`;
+    }
+
+    function renderSvgShapeBackdrop(el, uid) {
+      const shape = el.shape, surface = el.surface || 'solid';
+      const fill1 = el.fill1 || '#FFFFFF', fill2 = el.fill2 || '#E5E7EB', borderColor = el.borderColor || '#111111';
+      const bw = ['outline','dashed','neon','brutal'].includes(surface) ? Math.max(1.4, Number(el.borderWidth || 1.4)) : Number(el.borderWidth || 0);
+
+      let fillAttr = fill1, defs = '';
+      if (surface === 'gradient') {
+        defs += `<linearGradient id="g_${uid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${fill1}"/><stop offset="100%" stop-color="${fill2}"/></linearGradient>`;
+        fillAttr = `url(#g_${uid})`;
+      } else if (surface === 'outline' || surface === 'dashed') fillAttr = 'transparent';
+      else if (surface === 'hazard') {
+        defs += `<pattern id="hz_${uid}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="${fill1}"/><rect width="6" height="16" fill="${borderColor}" opacity="0.2"/></pattern>`;
+        fillAttr = `url(#hz_${uid})`;
+      }
+      const strokeDash = surface === 'dashed' ? 'stroke-dasharray="5 4"' : '';
+      let filterCss = surface === 'neon' ? `filter:drop-shadow(0 0 8px ${borderColor});` : surface === 'brutal' ? `filter:drop-shadow(5px 5px 0px ${borderColor});` : `filter:drop-shadow(0 8px 20px rgba(0,0,0,0.12));`;
+      const fillOp = surface === 'glass' ? 0.22 : 1;
+      const common = `fill="${fillAttr}" fill-opacity="${fillOp}" stroke="${bw > 0 ? borderColor : 'none'}" stroke-width="${bw}" ${strokeDash} vector-effect="non-scaling-stroke"`;
+
+      let pathSvg = '';
+      if (shape === 'cloud') pathSvg = `<path d="M 22 86 C 8 86 2 74 5 60 C 2 45 12 31 27 30 C 31 14 48 6 63 13 C 73 7 89 15 90 30 C 99 35 100 51 94 61 C 99 74 90 86 76 86 Z" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'speech') pathSvg = `<path d="M 10 6 H 90 Q 96 6 96 14 V 74 Q 96 82 90 82 H 42 L 24 96 L 28 82 H 10 Q 4 82 4 74 V 14 Q 4 6 10 6 Z" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'stamp') pathSvg = `<path d="M 6 6 L 12 9 L 18 6 L 24 9 L 30 6 L 36 9 L 42 6 L 48 9 L 54 6 L 60 9 L 66 6 L 72 9 L 78 6 L 84 9 L 90 6 L 94 9 L 94 18 L 91 25 L 94 32 L 91 39 L 94 46 L 91 53 L 94 60 L 91 67 L 94 74 L 91 81 L 94 88 L 90 94 L 84 91 L 78 94 L 72 91 L 66 94 L 60 91 L 54 94 L 48 91 L 42 94 L 36 91 L 30 94 L 24 91 L 18 94 L 12 91 L 6 94 L 6 88 L 9 81 L 6 74 L 9 67 L 6 60 L 9 53 L 6 46 L 9 39 L 6 32 L 9 25 L 6 18 Z" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'ticket') pathSvg = `<path d="M 5 5 H 95 V 38 A 6 11 0 0 0 95 62 V 95 H 5 V 62 A 6 11 0 0 0 5 38 Z" ${common} stroke-linejoin="round"/><line x1="14" y1="50" x2="86" y2="50" stroke="${borderColor}" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
+      else if (shape === 'torn') pathSvg = `<path d="M 4 5 L 18 4 L 34 6 L 52 3 L 70 5 L 88 4 L 96 6 L 95 93 L 86 96 L 75 92 L 64 96 L 52 93 L 40 96 L 28 92 L 16 96 L 5 93 Z" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'diamond') pathSvg = `<polygon points="50,3 97,50 50,97 3,50" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'hexagon') pathSvg = `<polygon points="16,4 84,4 97,50 84,96 16,96 3,50" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'starburst') pathSvg = `<polygon points="50,2 59,14 74,6 76,20 92,18 87,34 99,44 88,56 97,70 83,76 86,92 70,88 62,99 50,89 38,99 30,88 14,92 17,76 3,70 12,56 1,44 13,34 8,18 24,20 26,6 41,14" ${common} stroke-linejoin="round"/>`;
+      else if (shape === 'oval') pathSvg = `<ellipse cx="50" cy="50" rx="47" ry="46" ${common}/>`;
+      else if (shape === 'circle') pathSvg = `<ellipse cx="50" cy="50" rx="47" ry="47" ${common}/>`;
+
+      return `<svg class="shape-svg-bg" viewBox="0 0 100 100" preserveAspectRatio="none" style="${filterCss}"><defs>${defs}</defs>${pathSvg}</svg>`;
+    }
+
+    function renderDevilOrnaments(el) {
+      const c = el.borderColor || '#C0263B';
+      const f = el.surface === 'outline' ? 'transparent' : (el.fill1 || '#360912');
+      return `
+        <svg class="devil-orn devil-horn-l" viewBox="0 0 28 24"><path d="M 7 22 C 2 12 4 2 13 4 C 12 11 16 16 22 19 Z" fill="${f}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="devil-orn devil-horn-r" viewBox="0 0 28 24"><path d="M 21 22 C 26 12 24 2 15 4 C 16 11 12 16 6 19 Z" fill="${f}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="devil-orn devil-tail" viewBox="0 0 36 26"><path d="M 2 7 Q 15 21 26 13" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><polygon points="22,8 33,10 27,18" fill="${c}"/></svg>
+      `;
+    }
+
+    function getTextEffectStyles(el) {
+      let css = `font-family:${getFontFamily(el.fontId)}; font-size:${el.fontSize || 18}px; font-weight:${el.fontWeight || 600}; font-style:${el.italic ? 'italic' : 'normal'}; letter-spacing:${el.letterSpacing ?? 0}px; line-height:${el.lineHeight ?? 1.45}; text-align:${el.align || 'center'};`;
+      if (el.textColorMode === 'gradient') css += `background:linear-gradient(135deg, ${el.textColor1 || '#FFF'}, ${el.textColor2 || '#D4A96A'}); -webkit-background-clip:text; background-clip:text; color:transparent;`;
+      else css += `color:${el.textColor1 || '#FFF'};`;
+      if (el.textStrokeWidth > 0) css += `-webkit-text-stroke:${el.textStrokeWidth}px ${el.textStrokeColor || '#000'};`;
+      if (el.textShadow === 'soft') css += `text-shadow:0 4px 14px rgba(0,0,0,0.28);`;
+      else if (el.textShadow === 'hard') css += `text-shadow:2px 2px 0 rgba(0,0,0,0.65);`;
+      else if (el.textShadow === 'neon') css += `text-shadow:0 0 12px ${el.textColor1 || '#D4A96A'};`;
+      else if (el.textShadow === 'crimson') css += `text-shadow:0 0 18px rgba(192,38,59,0.55), 0 2px 8px rgba(0,0,0,0.5);`;
+      return css;
+    }
+
+    function renderPosterStage(container, reminder, mode = 'thumb', opts = {}) {
+      const bg = reminder.bg || {};
+      const showBg = mode !== 'alarm';
+      const isChecklist = !!reminder.unlock?.checklistRequired;
+      let html = '';
+
+      if (showBg) {
+        html += `<div class="poster-bg-layer" style="background:${buildBgStyle(bg)};"></div>`;
+        if (bg.type === 'image' && bg.imageUrl) {
+          html += `<div class="poster-photo-bg" style="background-image:url('${bg.imageUrl}'); filter:blur(${bg.blur || 0}px); transform:scale(${bg.blur ? 1.08 : 1});"></div>`;
+          html += `<div class="poster-dim-layer" style="background:rgba(0,0,0,${bg.dim ?? 0.25});"></div>`;
+        }
+        if (bg.texture && bg.texture !== 'none') html += `<div class="poster-texture-layer tex-${bg.texture}"></div>`;
+      }
+
+      const sorted = [...(reminder.elements || [])].sort((a, b) => (a.z || 10) - (b.z || 10));
+      const selectedId = mode === 'editor' ? opts.selectedId : null;
+
+      sorted.forEach((el, idx) => {
+        const isSel = el.id === selectedId;
+        const uid = `${mode}_${el.id}_${idx}`;
+        const transform = `translate(-50%, -50%) rotate(${el.rotation || 0}deg) scale(${el.scale || 1})`;
+        const elStyle = `left:${el.x}px; top:${el.y}px; width:${el.w}px; z-index:${el.z || 10}; transform:${transform}; opacity:${el.opacity ?? 1};`;
+
+        let inner = '';
+        if (el.type === 'title' || el.type === 'body') {
+          const shape = el.shape || 'rounded', surface = el.surface || 'solid';
+          const isCssBox = ['none', 'rounded', 'sharp', 'pill', 'sticky', 'devil'].includes(shape);
+          const pad = getShapePadding(shape, el.padding);
+          let boxCss = `padding:${pad};`;
+          if (shape === 'circle') boxCss += `aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;`;
+
+          if (isCssBox && shape !== 'none') {
+            const radius = shape === 'pill' ? '999px' : shape === 'sharp' || shape === 'sticky' ? '3px' : '16px';
+            boxCss += `border-radius:${radius};`;
+            const bw = ['outline','dashed','neon','brutal'].includes(surface) ? Math.max(1.2, Number(el.borderWidth || 1.2)) : Number(el.borderWidth || 0);
+            const bStyle = surface === 'dashed' ? 'dashed' : 'solid';
+            if (bw > 0) boxCss += `border:${bw}px ${bStyle} ${el.borderColor || '#111'};`;
+
+            if (surface === 'solid') boxCss += `background:${el.fill1 || '#FFF'}; box-shadow:0 12px 28px rgba(0,0,0,0.09);`;
+            else if (surface === 'gradient') boxCss += `background:linear-gradient(135deg, ${el.fill1 || '#3A6652'}, ${el.fill2 || '#1E3A2F'}); box-shadow:0 12px 28px rgba(0,0,0,0.14);`;
+            else if (surface === 'glass') boxCss += `background:${hexToRgba(el.fill1 || '#FFFFFF', 0.44)}; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid ${hexToRgba(el.borderColor || '#FFFFFF', 0.28)}; box-shadow:0 10px 28px rgba(0,0,0,0.08);`;
+            else if (surface === 'outline' || surface === 'dashed') boxCss += `background:transparent;`;
+            else if (surface === 'neon') boxCss += `background:${hexToRgba(el.fill1 || '#121014', 0.78)}; box-shadow:0 0 16px ${hexToRgba(el.borderColor || '#D4A96A', 0.42)};`;
+            else if (surface === 'brutal') boxCss += `background:${el.fill1 || '#EFECE6'}; box-shadow:5px 5px 0 ${el.borderColor || '#C0263B'};`;
+            else if (surface === 'hazard') boxCss += `background:repeating-linear-gradient(-45deg, ${el.fill1 || '#141114'}, ${el.fill1 || '#141114'} 10px, ${hexToRgba(el.borderColor || '#C0263B', 0.2)} 10px, ${hexToRgba(el.borderColor || '#C0263B', 0.2)} 20px);`;
+          }
+
+          const svgBg = (!isCssBox && shape !== 'none') ? renderSvgShapeBackdrop(el, uid) : '';
+          const tapeHtml = shape === 'sticky' ? `<div class="washi-tape"></div>` : '';
+          const devilHtml = shape === 'devil' ? renderDevilOrnaments(el) : '';
+          const textCss = getTextEffectStyles(el);
+
+          let contentHtml = '';
+          if (el.type === 'body' && isChecklist) {
+            const lines = getBodyLines(el.text);
+            contentHtml = `<div class="shape-text-content" style="${textCss}">` + lines.map((ln, li) => {
+              const checked = mode === 'alarm' && opts.checkedLines && opts.checkedLines.has(li);
+              return `<div class="check-item-row ${mode === 'alarm' ? 'interactive' : ''} ${checked ? 'checked' : ''}" ${mode === 'alarm' ? `data-check-line="${li}"` : ''}>
+                <span class="check-box-circle">${checked ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
+                <span style="flex:1; min-width:0;">${escapeHtml(ln)}</span>
+              </div>`;
+            }).join('') + `</div>`;
+          } else {
+            contentHtml = `<div class="shape-text-content" style="${textCss}">${escapeHtml(el.text || '')}</div>`;
+          }
+          inner = `<div class="shape-box" style="${boxCss}">${tapeHtml}${devilHtml}${svgBg}${contentHtml}</div>`;
+        } else if (el.type === 'sticker') {
+          const stk = VECTOR_STICKERS.find(s => s.id === el.stickerId);
+          inner = `<div style="width:${el.w}px; height:${el.w}px; display:flex; align-items:center; justify-content:center; ${el.flipX ? 'transform:scaleX(-1);' : ''}">${stk ? stk.svg : ''}</div>`;
+        } else if (el.type === 'emoji') {
+          inner = `<div style="width:${el.w}px; height:${el.w}px; display:flex; align-items:center; justify-content:center; font-size:${Math.round(el.w * 0.76)}px; line-height:1; ${el.flipX ? 'transform:scaleX(-1);' : ''}">${escapeHtml(el.emoji || '✨')}</div>`;
+        } else if (el.type === 'image') {
+          const frame = el.frame || 'rounded';
+          inner = `<div class="img-frame-wrap ${frame === 'none' ? '' : 'frame-' + frame}" style="width:${el.w}px; height:${el.h || el.w}px; ${el.flipX ? 'transform:scaleX(-1);' : ''}"><img src="${el.imageUrl}" alt="图片"/></div>`;
+        }
+
+        let handles = '';
+        if (isSel) {
+          const delBtn = (el.type !== 'title' && el.type !== 'body') ? `<div class="el-handle el-handle-delete" data-handle="delete" title="删除">✕</div>` : '';
+          handles = `<div class="el-selection-box"></div><div class="el-rotate-stem"></div><div class="el-handle el-handle-rotate" data-handle="rotate" title="旋转">↻</div><div class="el-handle el-handle-resize" data-handle="resize" title="缩放">⤢</div>${delBtn}`;
+        }
+        html += `<div class="canvas-el ${mode !== 'editor' ? 'readonly' : ''}" data-el-id="${el.id}" style="${elStyle}">${inner}${handles}</div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function getBodyLines(text) { return (text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function hexToRgba(hex, alpha = 1) {
+      if (!hex || !hex.startsWith('#')) return `rgba(255,255,255,${alpha})`;
+      let c = hex.slice(1); if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const n = parseInt(c, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    /* ============================================================
+       7. HOME VIEW RENDERING
+       ============================================================ */
+    function formatRepeat(repeat) {
+      if (!repeat || !repeat.length) return '单次';
+      if (repeat.length === 7) return '每天';
+      if (repeat.length === 5 && [1,2,3,4,5].every(d => repeat.includes(d))) return '工作日';
+      if (repeat.length === 2 && repeat.includes(0) && repeat.includes(6)) return '周末';
+      return '周' + repeat.map(d => WEEKDAYS[d]).join('·');
+    }
+
+    function renderHome() {
+      const list = document.getElementById('reminderList');
+      document.getElementById('reminderCountLabel').textContent = `${appState.reminders.length} 项`;
+
+      if (!appState.reminders.length) {
+        list.innerHTML = `<div style="grid-column:1/-1; padding:56px 20px; text-align:center; border:1px dashed var(--line-strong); border-radius:20px;">
+          <div style="font-size:14px; font-weight:500; color:var(--ink-1); margin-bottom:6px;">尚无定时画面</div>
+          <div style="font-size:12px; color:var(--ink-3);">点击右上角「新建」，定制你的满屏提醒视觉</div>
+        </div>`;
+        updateNextAlarmHint();
+        return;
+      }
+
+      list.innerHTML = appState.reminders.map(rem => {
+        const titleEl = rem.elements.find(e => e.id === 'title');
+        const bodyEl = rem.elements.find(e => e.id === 'body');
+        const lines = getBodyLines(bodyEl?.text || '');
+        const unlockMeta = [
+          rem.unlock?.countdownSec > 0 ? `阅读 ${rem.unlock.countdownSec}s` : null,
+          rem.unlock?.checklistRequired ? `清单 ${lines.length}项` : null,
+        ].filter(Boolean).join(' · ') || '直接解锁';
+
+        return `
+          <article class="reminder-card ${rem.enabled ? '' : 'disabled-card'}" data-rem-id="${rem.id}">
+            <div class="thumb-wrap" data-action="edit" data-id="${rem.id}" title="编辑视觉画面">
+              <div class="poster-stage" data-thumb-id="${rem.id}" style="transform:scale(${78 / CANVAS_W});"></div>
+            </div>
+            <div class="card-info">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="card-time">${escapeHtml(rem.time)}</div>
+                    <div class="meta-row">
+                      <span>${formatRepeat(rem.repeat)}</span>
+                      <span class="meta-sep">/</span>
+                      <span>${unlockMeta}</span>
+                    </div>
+                  </div>
+                  <button class="switch ${rem.enabled ? 'on' : ''}" data-action="toggle" data-id="${rem.id}" aria-label="开关提醒"></button>
+                </div>
+
+                <div style="font-size:13.5px; font-weight:600; margin-top:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-1);">
+                  ${escapeHtml(titleEl?.text || '未命名')}
+                </div>
+                <div style="font-size:12px; color:var(--ink-2); margin-top:3px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                  ${escapeHtml(lines.join(' · ') || '点击编辑具体内容')}
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <div class="flex items-center gap-1.5">
+                  <button class="btn" style="padding:5px 11px; font-size:11.5px;" data-action="ring" data-id="${rem.id}">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                    <span>试响</span>
+                  </button>
+                  <button class="btn btn-primary" style="padding:5px 12px; font-size:11.5px;" data-action="edit" data-id="${rem.id}">编辑画面</button>
+                </div>
+                <div class="flex items-center gap-0.5">
+                  <button class="btn btn-ghost btn-icon" style="width:28px; height:28px;" data-action="dup" data-id="${rem.id}" title="复制">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button class="btn btn-ghost btn-icon" style="width:28px; height:28px;" data-action="del" data-id="${rem.id}" title="删除">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      appState.reminders.forEach(rem => {
+        const el = list.querySelector(`[data-thumb-id="${rem.id}"]`);
+        if (el) renderPosterStage(el, rem, 'thumb');
+      });
+      updateNextAlarmHint();
+    }
+
+    function updateNextAlarmHint() {
+      const enabled = appState.reminders.filter(r => r.enabled);
+      const infoEl = document.getElementById('homeNextInfo');
+      if (!enabled.length) {
+        infoEl.textContent = appState.theme === 'wicked' ? '暂无生效契约' : '暂无已开启提醒';
+        return;
+      }
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+      let best = null, bestDiff = Infinity;
+      enabled.forEach(r => {
+        const [h, m] = r.time.split(':').map(Number);
+        let diff = h * 60 + m - nowMin; if (diff <= 0) diff += 1440;
+        if (diff < bestDiff) { bestDiff = diff; best = r; }
+      });
+      if (best) {
+        const hrs = Math.floor(bestDiff / 60), mins = bestDiff % 60;
+        const tStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        const rawTitle = best.elements.find(e => e.id === 'title')?.text || '';
+        const cleanTitle = rawTitle.replace(new RegExp('^' + best.time + '\\s*[·•\\-—|]*\\s*'), '').trim();
+        infoEl.textContent = `下一条 ${best.time}${cleanTitle ? ' · ' + cleanTitle.slice(0, 14) : ''} · 约 ${tStr} 后`;
+      }
+    }
+
+    /* ============================================================
+       8. EDITOR VIEW & DIRECT MANIPULATION
+       ============================================================ */
+    function openEditor(reminderId) {
+      const orig = appState.reminders.find(r => r.id === reminderId);
+      if (!orig) return;
+      uiState.view = 'editor'; uiState.editingId = reminderId;
+      uiState.draft = JSON.parse(JSON.stringify(orig));
+      uiState.undoStack = []; uiState.selectedElId = 'title'; uiState.drawerCollapsed = false;
+
+      document.getElementById('appShell').classList.add('in-editor');
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('editorView').classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.remove('hidden');
+      document.getElementById('brandHeader').classList.add('hidden');
+      document.getElementById('editorHeaderInfo').classList.remove('hidden');
+      document.getElementById('editorHeaderInfo').classList.add('flex');
+      document.getElementById('editorHeaderActions').classList.remove('hidden');
+      document.getElementById('editorHeaderActions').classList.add('flex');
+      document.getElementById('inspectorPanel').classList.remove('collapsed');
+
+      fitEditorCanvas(); renderEditorCanvas(); renderInspector(); syncEditorHeader();
+    }
+
+    function closeEditor() {
+      SoundEngine.stop();
+      uiState.view = 'home'; uiState.editingId = null; uiState.draft = null;
+      document.getElementById('appShell').classList.remove('in-editor');
+      document.getElementById('editorView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.add('hidden');
+      document.getElementById('brandHeader').classList.remove('hidden');
+      document.getElementById('editorHeaderInfo').classList.add('hidden');
+      document.getElementById('editorHeaderInfo').classList.remove('flex');
+      document.getElementById('editorHeaderActions').classList.add('hidden');
+      document.getElementById('editorHeaderActions').classList.remove('flex');
+      renderHome();
+    }
+
+    function pushUndo() { if (!uiState.draft) return; uiState.undoStack.push(JSON.stringify(uiState.draft)); if (uiState.undoStack.length > 25) uiState.undoStack.shift(); }
+    function undoDraft() {
+      if (!uiState.undoStack.length) return showToast('没有可撤销的操作');
+      uiState.draft = JSON.parse(uiState.undoStack.pop());
+      if (!uiState.draft.elements.find(e => e.id === uiState.selectedElId)) uiState.selectedElId = 'title';
+      renderEditorCanvas(); renderInspector(); syncEditorHeader();
+    }
+    function saveDraft() {
+      if (!uiState.draft) return;
+      const idx = appState.reminders.findIndex(r => r.id === uiState.editingId);
+      if (idx >= 0) appState.reminders[idx] = JSON.parse(JSON.stringify(uiState.draft));
+      Storage.save(appState); showToast('已保存'); closeEditor();
+    }
+
+    function syncEditorHeader() {
+      if (!uiState.draft) return;
+      document.getElementById('editorTimeBadge').textContent = uiState.draft.time;
+      document.getElementById('editorNamePreview').textContent = uiState.draft.elements.find(e => e.id === 'title')?.text || '未命名';
+      document.getElementById('btnSelectTitle').classList.toggle('active', uiState.selectedElId === 'title');
+      document.getElementById('btnSelectBody').classList.toggle('active', uiState.selectedElId === 'body');
+    }
+
+    function fitEditorCanvas() {
+      const ws = document.getElementById('canvasWorkspace'), screen = document.getElementById('phoneScreen'), stage = document.getElementById('editorStage');
+      if (!ws || !screen || !stage) return;
+      const availW = Math.max(150, ws.clientWidth - 36);
+      const availH = Math.max(210, ws.clientHeight - 72);
+      const scale = Math.min(availW / CANVAS_W, availH / CANVAS_H, 1.02);
+      uiState.editorScale = scale;
+      screen.style.width = Math.round(CANVAS_W * scale) + 'px';
+      screen.style.height = Math.round(CANVAS_H * scale) + 'px';
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    function renderEditorCanvas() {
+      if (!uiState.draft) return;
+      renderPosterStage(document.getElementById('editorStage'), uiState.draft, 'editor', { selectedId: uiState.selectedElId });
+      syncEditorHeader();
+    }
+    function getSelectedEl() { return uiState.draft ? (uiState.draft.elements.find(e => e.id === uiState.selectedElId) || uiState.draft.elements[0]) : null; }
+
+    /* Pointer Direct Manipulation */
+    let dragCtx = null;
+    const editorStageEl = document.getElementById('editorStage');
+    editorStageEl.addEventListener('pointerdown', (e) => {
+      if (!uiState.draft) return;
+      const handleEl = e.target.closest('[data-handle]'), itemEl = e.target.closest('[data-el-id]');
+      if (!itemEl) { uiState.selectedElId = null; renderEditorCanvas(); return; }
+      const id = itemEl.dataset.elId, elObj = uiState.draft.elements.find(x => x.id === id);
+      if (!elObj) return;
+
+      if (handleEl && handleEl.dataset.handle === 'delete') {
+        e.stopPropagation(); pushUndo();
+        uiState.draft.elements = uiState.draft.elements.filter(x => x.id !== id);
+        uiState.selectedElId = 'title'; renderEditorCanvas(); renderInspector(); return;
+      }
+      if (uiState.selectedElId !== id) {
+        uiState.selectedElId = id; renderEditorCanvas();
+        if (['shape', 'font', 'stickers'].includes(uiState.inspectorTab)) renderInspector();
+      }
+      const mode = handleEl ? handleEl.dataset.handle : 'move';
+      const rect = editorStageEl.getBoundingClientRect();
+      pushUndo();
+      dragCtx = {
+        mode, elObj, startX: e.clientX, startY: e.clientY,
+        origX: elObj.x, origY: elObj.y, origW: elObj.w, origScale: elObj.scale || 1, origRot: elObj.rotation || 0,
+        centerScreenX: rect.left + elObj.x * uiState.editorScale,
+        centerScreenY: rect.top + elObj.y * uiState.editorScale,
+        startAngle: Math.atan2(e.clientY - (rect.top + elObj.y * uiState.editorScale), e.clientX - (rect.left + elObj.x * uiState.editorScale)) * 180 / Math.PI,
+      };
+      e.preventDefault();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragCtx || !uiState.draft) return;
+      const { mode, elObj } = dragCtx;
+      const snapV = document.getElementById('snapV'), snapH = document.getElementById('snapH');
+      if (mode === 'move') {
+        let nx = Math.max(24, Math.min(CANVAS_W - 24, dragCtx.origX + (e.clientX - dragCtx.startX) / uiState.editorScale));
+        let ny = Math.max(28, Math.min(CANVAS_H - 28, dragCtx.origY + (e.clientY - dragCtx.startY) / uiState.editorScale));
+        if (Math.abs(nx - CANVAS_W / 2) < 7) { nx = CANVAS_W / 2; snapV.style.left = (CANVAS_W / 2 * uiState.editorScale) + 'px'; snapV.style.display = 'block'; } else snapV.style.display = 'none';
+        if (Math.abs(ny - CANVAS_H / 2) < 7) { ny = CANVAS_H / 2; snapH.style.top = (CANVAS_H / 2 * uiState.editorScale) + 'px'; snapH.style.display = 'block'; } else snapH.style.display = 'none';
+        elObj.x = Math.round(nx); elObj.y = Math.round(ny);
+      } else if (mode === 'resize') {
+        const dx = (e.clientX - dragCtx.startX) / uiState.editorScale, dy = (e.clientY - dragCtx.startY) / uiState.editorScale;
+        if (elObj.type === 'title' || elObj.type === 'body') {
+          elObj.w = Math.round(Math.max(120, Math.min(340, dragCtx.origW + dx * 1.4)));
+          elObj.scale = Math.round(Math.max(0.55, Math.min(1.85, dragCtx.origScale + dy / 220)) * 100) / 100;
+        } else {
+          elObj.w = Math.round(Math.max(36, Math.min(280, dragCtx.origW + (dx + dy) * 0.95)));
+          if (elObj.h) elObj.h = elObj.w;
+        }
+      } else if (mode === 'rotate') {
+        const curA = Math.atan2(e.clientY - dragCtx.centerScreenY, e.clientX - dragCtx.centerScreenX) * 180 / Math.PI;
+        let rot = Math.round(dragCtx.origRot + (curA - dragCtx.startAngle));
+        for (const a of [0, 90, -90, 180, -180]) if (Math.abs(rot - a) < 5) rot = a;
+        elObj.rotation = rot;
+      }
+      renderEditorCanvas();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragCtx) return;
+      dragCtx = null;
+      document.getElementById('snapV').style.display = 'none';
+      document.getElementById('snapH').style.display = 'none';
+      if (['shape', 'stickers'].includes(uiState.inspectorTab)) renderInspector();
+    });
+
+    /* ============================================================
+       9. INSPECTOR PANEL (ZERO UI EMOJIS, EDITORIAL PRECISION)
+       ============================================================ */
+    function renderInspector() {
+      const body = document.getElementById('inspectorBody'), rem = uiState.draft;
+      if (!rem) return;
+      const tab = uiState.inspectorTab;
+      document.querySelectorAll('.inspector-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+      if (tab === 'content') {
+        const titleEl = rem.elements.find(e => e.id === 'title'), bodyEl = rem.elements.find(e => e.id === 'body');
+        body.innerHTML = `
+          <div>
+            <div class="section-label"><span>时间与重复</span><span style="font-weight:500;">${formatRepeat(rem.repeat)}</span></div>
+            <div class="flex items-center gap-2 mb-2">
+              <input type="time" id="inpTime" class="field-input" style="font-size:17px; font-weight:600; width:136px; font-variant-numeric:tabular-nums;" value="${rem.time}" />
+              <div class="flex gap-1 flex-1">
+                <button class="pick-tile flex-1 ${rem.repeat.length === 7 ? 'active' : ''}" data-rpreset="all">每天</button>
+                <button class="pick-tile flex-1 ${rem.repeat.length === 5 && [1,2,3,4,5].every(d=>rem.repeat.includes(d)) ? 'active' : ''}" data-rpreset="work">工作日</button>
+                <button class="pick-tile flex-1 ${rem.repeat.length === 0 ? 'active' : ''}" data-rpreset="once">单次</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1">
+              ${WEEKDAYS.map((w, i) => `<button class="pick-tile ${rem.repeat.includes(i) ? 'active' : ''}" data-weekday="${i}" style="padding:6px 0;">${w}</button>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label"><span>主标题</span></div>
+            <input type="text" id="inpTitleText" class="field-input" value="${escapeHtml(titleEl?.text || '')}" placeholder="例如：20:00 · 回归此刻" />
+          </div>
+
+          <div>
+            <div class="section-label"><span>具体内容</span><span style="font-weight:400;">每行独立成项</span></div>
+            <textarea id="inpBodyText" class="field-textarea" placeholder="换行输入每项待办内容...">${escapeHtml(bodyEl?.text || '')}</textarea>
+          </div>
+
+          <div style="padding:12px; border-radius:12px; background:var(--bg-subtle); border:1px solid var(--line); display:flex; flex-direction:column; gap:11px;">
+            <div class="section-label" style="margin-bottom:0;"><span>解锁规则</span></div>
+            <div class="flex items-center justify-between gap-2">
+              <span style="font-size:12px; color:var(--ink-2);">强制阅读倒计时</span>
+              <div class="flex gap-1">
+                ${[0, 3, 5, 8, 10, 15].map(s => `<button class="pick-tile ${(rem.unlock?.countdownSec ?? 5) === s ? 'active' : ''}" data-cd="${s}" style="padding:4px 7px; font-size:11px;">${s === 0 ? '关' : s + 's'}</button>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div style="font-size:12px; font-weight:500;">清单逐项勾选解锁</div>
+                <div style="font-size:11px; color:var(--ink-3);">在全屏画面中逐行勾选确认后停铃</div>
+              </div>
+              <button id="swChecklist" class="switch ${rem.unlock?.checklistRequired ? 'on' : ''}"></button>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div style="font-size:12px; font-weight:500;">临时静音 30 秒</div>
+                <div style="font-size:11px; color:var(--ink-3);">先暂停声音，提醒画面与解锁保持显示</div>
+              </div>
+              <button id="swTempMute" class="switch ${rem.unlock?.allowTempMute ? 'on' : ''}"></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              <span>提示音与音量</span>
+              <button id="btnUploadAudio" class="mini-icon-btn" style="padding:2px 8px;">+ 本地音频</button>
+            </div>
+            <div class="option-grid-3 mb-2.5">
+              ${RINGTONES.map(rt => `<button class="pick-tile ${rem.ringtone === rt.id ? 'active' : ''}" data-ringtone="${rt.id}"><span>${rt.name}</span><span style="font-size:10px; opacity:0.65;">${rt.mood}</span></button>`).join('')}
+              ${rem.customAudioUrl ? `<button class="pick-tile ${rem.ringtone === 'custom' ? 'active' : ''}" data-ringtone="custom"><span>自定义</span><span style="font-size:10px; opacity:0.65; max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(rem.customAudioName || '音频')}</span></button>` : ''}
+            </div>
+            <div class="flex items-center gap-3">
+              <span style="font-size:11.5px; color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums;">音量 ${Math.round((rem.volume ?? 0.72)*100)}%</span>
+              <input type="range" id="rngVol" class="clean-range" min="15" max="100" value="${Math.round((rem.volume ?? 0.72)*100)}" />
+              <label class="flex items-center gap-1.5" style="font-size:11.5px; color:var(--ink-2); white-space:nowrap; cursor:pointer;">
+                <input type="checkbox" id="chkFadeIn" ${rem.fadeIn ? 'checked' : ''} style="accent-color:var(--ink-1);" /> 渐强
+              </label>
+            </div>
+          </div>
+        `;
+
+        body.querySelector('#inpTime').addEventListener('input', e => { rem.time = e.target.value || '20:00'; syncEditorHeader(); });
+        body.querySelectorAll('[data-rpreset]').forEach(btn => btn.addEventListener('click', () => {
+          const p = btn.dataset.rpreset;
+          rem.repeat = p === 'all' ? [0,1,2,3,4,5,6] : p === 'work' ? [1,2,3,4,5] : [];
+          renderInspector();
+        }));
+        body.querySelectorAll('[data-weekday]').forEach(btn => btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.weekday);
+          rem.repeat = rem.repeat.includes(d) ? rem.repeat.filter(x => x !== d) : [...rem.repeat, d].sort();
+          renderInspector();
+        }));
+        body.querySelector('#inpTitleText').addEventListener('input', e => { if (titleEl) { titleEl.text = e.target.value; renderEditorCanvas(); } });
+        body.querySelector('#inpBodyText').addEventListener('input', e => { if (bodyEl) { bodyEl.text = e.target.value; renderEditorCanvas(); } });
+        body.querySelectorAll('[data-cd]').forEach(btn => btn.addEventListener('click', () => { rem.unlock.countdownSec = Number(btn.dataset.cd); renderInspector(); }));
+        body.querySelector('#swChecklist').addEventListener('click', () => { rem.unlock.checklistRequired = !rem.unlock.checklistRequired; renderEditorCanvas(); renderInspector(); });
+        body.querySelector('#swTempMute').addEventListener('click', () => { rem.unlock.allowTempMute = !rem.unlock.allowTempMute; renderInspector(); });
+        body.querySelectorAll('[data-ringtone]').forEach(btn => btn.addEventListener('click', () => { rem.ringtone = btn.dataset.ringtone; renderInspector(); SoundEngine.startRing(rem, true); }));
+        body.querySelector('#rngVol').addEventListener('input', e => { rem.volume = Number(e.target.value) / 100; e.target.previousElementSibling.textContent = `音量 ${e.target.value}%`; });
+        body.querySelector('#chkFadeIn').addEventListener('change', e => { rem.fadeIn = e.target.checked; });
+        body.querySelector('#btnUploadAudio').addEventListener('click', () => document.getElementById('fileAudioUpload').click());
+      }
+
+      else if (tab === 'templates') {
+        const renderCards = (arr) => arr.map(t => `
+          <div class="tpl-card" data-apply-tpl="${t.id}">
+            <div style="height:84px; background:${buildBgStyle(t.bg)}; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px;">
+              <div style="font-family:${t.titleStyle.fontId === 'en-didot' ? 'Georgia,serif' : 'inherit'}; font-size:11px; letter-spacing:1px; color:${t.titleStyle.textColor1}; font-weight:600;">20:00 · TITLE</div>
+              <div style="width:68%; height:22px; border-radius:4px; background:${t.bodyStyle.surface === 'outline' ? 'transparent' : hexToRgba(t.bodyStyle.fill1, 0.75)}; border:1px solid ${hexToRgba(t.bodyStyle.borderColor || '#888', 0.5)};"></div>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-2" style="font-size:12px; font-weight:500;">
+              <span>${escapeHtml(t.name)}</span>
+              <span style="font-size:10.5px; color:var(--ink-3);">${t.mood}</span>
+            </div>
+          </div>
+        `).join('');
+
+        body.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span style="font-size:11.5px; color:var(--ink-3);">套用版式并保留当前文字</span>
+            <button id="btnSaveAsTpl" class="btn" style="padding:5px 11px; font-size:11.5px;">+ 存为模板</button>
+          </div>
+          <div>
+            <div class="section-label"><span>清新画廊 · FRESH</span></div>
+            <div class="option-grid-2">${renderCards(BUILTIN_TEMPLATES.filter(t => t.mood === '清新'))}</div>
+          </div>
+          <div>
+            <div class="section-label"><span>暗奢契约 · WICKED</span></div>
+            <div class="option-grid-2">${renderCards(BUILTIN_TEMPLATES.filter(t => t.mood === '邪恶'))}</div>
+          </div>
+          ${appState.userTemplates.length ? `
+            <div>
+              <div class="section-label"><span>我的模板</span></div>
+              <div class="option-grid-2">
+                ${appState.userTemplates.map(ut => `
+                  <div class="tpl-card" data-apply-utpl="${ut.id}">
+                    <div style="height:60px; background:${buildBgStyle(ut.bg)}; display:flex; align-items:center; justify-content:center; font-size:11px; letter-spacing:1px; color:#FFF; text-shadow:0 1px 4px rgba(0,0,0,0.45);">CUSTOM</div>
+                    <div class="flex items-center justify-between px-2.5 py-2" style="font-size:11.5px; font-weight:500;">
+                      <span>${escapeHtml(ut.name)}</span>
+                      <button class="mini-icon-btn" data-del-utpl="${ut.id}" style="padding:2px 5px;">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        body.querySelectorAll('[data-apply-tpl]').forEach(c => c.addEventListener('click', () => {
+          const tpl = BUILTIN_TEMPLATES.find(x => x.id === c.dataset.applyTpl); if (!tpl) return;
+          pushUndo(); applyTemplateToReminder(rem, tpl, true); uiState.selectedElId = 'title';
+          renderEditorCanvas(); showToast(`已套用「${tpl.name}」`);
+        }));
+        body.querySelectorAll('[data-apply-utpl]').forEach(c => c.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-utpl]')) return;
+          const tpl = appState.userTemplates.find(x => x.id === c.dataset.applyUtpl); if (!tpl) return;
+          pushUndo(); applyTemplateToReminder(rem, tpl, true); renderEditorCanvas(); showToast(`已套用「${tpl.name}」`);
+        }));
+        body.querySelectorAll('[data-del-utpl]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation(); appState.userTemplates = appState.userTemplates.filter(x => x.id !== b.dataset.delUtpl); Storage.save(appState); renderInspector();
+        }));
+        body.querySelector('#btnSaveAsTpl').addEventListener('click', () => {
+          const name = '我的版式 ' + (appState.userTemplates.length + 1);
+          appState.userTemplates.unshift({
+            id: 'utpl_' + Date.now(), name, mood: '自定', ringtone: rem.ringtone,
+            bg: JSON.parse(JSON.stringify(rem.bg)),
+            titleStyle: JSON.parse(JSON.stringify(rem.elements.find(e => e.id === 'title'))),
+            bodyStyle: JSON.parse(JSON.stringify(rem.elements.find(e => e.id === 'body'))),
+            stickers: JSON.parse(JSON.stringify(rem.elements.filter(e => e.type !== 'title' && e.type !== 'body'))),
+          });
+          Storage.save(appState); renderInspector(); showToast(`已保存为「${name}」`);
+        });
+      }
+
+      else if (tab === 'shape') {
+        const el = getSelectedEl(), isText = el && (el.type === 'title' || el.type === 'body');
+        body.innerHTML = `
+          <div class="flex gap-1.5">
+            <button class="pick-tile flex-1 ${uiState.selectedElId === 'title' ? 'active' : ''}" data-pick-el="title">主标题</button>
+            <button class="pick-tile flex-1 ${uiState.selectedElId === 'body' ? 'active' : ''}" data-pick-el="body">具体内容</button>
+          </div>
+          ${!isText ? `
+            <div style="padding:12px; border-radius:12px; background:var(--bg-subtle); display:flex; flex-direction:column; gap:12px;">
+              <div class="section-label" style="margin-bottom:0;"><span>贴纸 / 图片图层</span></div>
+              <div><div class="section-label"><span>尺寸</span><span>${el.w}px</span></div><input type="range" id="rngStkW" class="clean-range" min="36" max="260" value="${el.w}" /></div>
+              <div><div class="section-label"><span>角度</span><span>${el.rotation || 0}°</span></div><input type="range" id="rngStkRot" class="clean-range" min="-180" max="180" value="${el.rotation || 0}" /></div>
+              <div><div class="section-label"><span>不透明度</span><span>${Math.round((el.opacity ?? 1)*100)}%</span></div><input type="range" id="rngStkOp" class="clean-range" min="15" max="100" value="${Math.round((el.opacity ?? 1)*100)}" /></div>
+              ${el.type === 'image' ? `<div><div class="section-label"><span>相框裁切</span></div><div class="option-grid-4">${PHOTO_FRAMES.map(f => `<button class="pick-tile ${(el.frame||'rounded')===f.id?'active':''}" data-photo-frame="${f.id}">${f.name}</button>`).join('')}</div></div>` : ''}
+              <div class="flex gap-2">
+                <button id="btnFlipStk" class="btn flex-1">水平翻转</button>
+                <button id="btnDelStk" class="btn btn-danger flex-1">删除图层</button>
+              </div>
+            </div>
+          ` : `
+            <div>
+              <div class="section-label"><span>容器形状</span><span>16 种</span></div>
+              <div class="option-grid-4">
+                ${SHAPES.map(s => `
+                  <button class="pick-tile ${el.shape === s.id ? 'active' : ''}" data-shape="${s.id}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg>
+                    <span style="font-size:10.5px;">${s.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="section-label"><span>表面形式</span></div>
+              <div class="option-grid-4">
+                ${SURFACE_FORMS.map(sf => `<button class="pick-tile ${(el.surface || 'solid') === sf.id ? 'active' : ''}" data-surface="${sf.id}">${sf.name}</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="section-label"><span>容器配色</span></div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">填充 <input type="color" id="clrFill1" value="${el.fill1 || '#FFFFFF'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>
+                ${el.surface === 'gradient' ? `<label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">渐变 <input type="color" id="clrFill2" value="${el.fill2 || '#3A6652'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>` : ''}
+                <label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">描边 <input type="color" id="clrBorder" value="${el.borderColor || '#171A18'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>
+              </div>
+              <div class="swatch-row">${COLOR_SWATCHES.map(c => `<button class="swatch ${el.fill1?.toLowerCase() === c.toLowerCase() ? 'active' : ''}" data-fill-swatch="${c}" style="background:${c};"></button>`).join('')}</div>
+            </div>
+            <div class="option-grid-2">
+              <div><div class="section-label"><span>宽度</span><span>${el.w}</span></div><input type="range" id="rngW" class="clean-range" min="130" max="340" value="${el.w}" /></div>
+              <div><div class="section-label"><span>缩放</span><span>${Math.round((el.scale||1)*100)}%</span></div><input type="range" id="rngScale" class="clean-range" min="55" max="175" value="${Math.round((el.scale||1)*100)}" /></div>
+              <div><div class="section-label"><span>旋转</span><span>${el.rotation || 0}°</span></div><input type="range" id="rngRot" class="clean-range" min="-45" max="45" value="${el.rotation || 0}" /></div>
+              <div><div class="section-label"><span>透明度</span><span>${Math.round((el.opacity??1)*100)}%</span></div><input type="range" id="rngOp" class="clean-range" min="15" max="100" value="${Math.round((el.opacity??1)*100)}" /></div>
+              <div><div class="section-label"><span>描边</span><span>${el.borderWidth || 0}px</span></div><input type="range" id="rngBw" class="clean-range" min="0" max="6" step="0.5" value="${el.borderWidth || 0}" /></div>
+              <div><div class="section-label"><span>留白</span><span>${el.padding ?? 18}px</span></div><input type="range" id="rngPad" class="clean-range" min="6" max="38" value="${el.padding ?? 18}" /></div>
+            </div>
+          `}
+        `;
+
+        body.querySelectorAll('[data-pick-el]').forEach(b => b.addEventListener('click', () => { uiState.selectedElId = b.dataset.pickEl; renderEditorCanvas(); renderInspector(); }));
+        if (!isText && el) {
+          body.querySelector('#rngStkW')?.addEventListener('input', e => { el.w = Number(e.target.value); if (el.h) el.h = el.w; renderEditorCanvas(); });
+          body.querySelector('#rngStkRot')?.addEventListener('input', e => { el.rotation = Number(e.target.value); renderEditorCanvas(); });
+          body.querySelector('#rngStkOp')?.addEventListener('input', e => { el.opacity = Number(e.target.value) / 100; renderEditorCanvas(); });
+          body.querySelector('#btnFlipStk')?.addEventListener('click', () => { el.flipX = !el.flipX; renderEditorCanvas(); });
+          body.querySelector('#btnDelStk')?.addEventListener('click', () => { pushUndo(); rem.elements = rem.elements.filter(x => x.id !== el.id); uiState.selectedElId = 'title'; renderEditorCanvas(); renderInspector(); });
+          body.querySelectorAll('[data-photo-frame]').forEach(b => b.addEventListener('click', () => { el.frame = b.dataset.photoFrame; renderEditorCanvas(); renderInspector(); }));
+        } else if (el) {
+          body.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => { pushUndo(); el.shape = b.dataset.shape; renderEditorCanvas(); renderInspector(); }));
+          body.querySelectorAll('[data-surface]').forEach(b => b.addEventListener('click', () => { pushUndo(); el.surface = b.dataset.surface; renderEditorCanvas(); renderInspector(); }));
+          body.querySelector('#clrFill1')?.addEventListener('input', e => { el.fill1 = e.target.value; renderEditorCanvas(); });
+          body.querySelector('#clrFill2')?.addEventListener('input', e => { el.fill2 = e.target.value; renderEditorCanvas(); });
+          body.querySelector('#clrBorder')?.addEventListener('input', e => { el.borderColor = e.target.value; renderEditorCanvas(); });
+          body.querySelectorAll('[data-fill-swatch]').forEach(b => b.addEventListener('click', () => { el.fill1 = b.dataset.fillSwatch; renderEditorCanvas(); renderInspector(); }));
+          body.querySelector('#rngW')?.addEventListener('input', e => { el.w = Number(e.target.value); renderEditorCanvas(); });
+          body.querySelector('#rngScale')?.addEventListener('input', e => { el.scale = Number(e.target.value) / 100; renderEditorCanvas(); });
+          body.querySelector('#rngRot')?.addEventListener('input', e => { el.rotation = Number(e.target.value); renderEditorCanvas(); });
+          body.querySelector('#rngOp')?.addEventListener('input', e => { el.opacity = Number(e.target.value) / 100; renderEditorCanvas(); });
+          body.querySelector('#rngBw')?.addEventListener('input', e => { el.borderWidth = Number(e.target.value); renderEditorCanvas(); });
+          body.querySelector('#rngPad')?.addEventListener('input', e => { el.padding = Number(e.target.value); renderEditorCanvas(); });
+        }
+      }
+
+      else if (tab === 'font') {
+        let el = getSelectedEl();
+        if (!el || (el.type !== 'title' && el.type !== 'body')) { el = rem.elements.find(e => e.id === 'title'); uiState.selectedElId = 'title'; renderEditorCanvas(); }
+        body.innerHTML = `
+          <div class="flex gap-1.5">
+            <button class="pick-tile flex-1 ${uiState.selectedElId === 'title' ? 'active' : ''}" data-pick-el="title">主标题字体</button>
+            <button class="pick-tile flex-1 ${uiState.selectedElId === 'body' ? 'active' : ''}" data-pick-el="body">具体内容字体</button>
+          </div>
+          <div>
+            <div class="section-label">
+              <span>文字颜色与质感</span>
+              <div class="flex gap-1">
+                <button class="pick-tile ${el.textColorMode !== 'gradient' ? 'active' : ''}" data-tmode="solid" style="padding:3px 9px;">纯色</button>
+                <button class="pick-tile ${el.textColorMode === 'gradient' ? 'active' : ''}" data-tmode="gradient" style="padding:3px 9px;">渐变</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 mb-2">
+              <label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">字色 <input type="color" id="clrText1" value="${el.textColor1 || '#FFFFFF'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>
+              ${el.textColorMode === 'gradient' ? `<label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">副色 <input type="color" id="clrText2" value="${el.textColor2 || '#D4A96A'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>` : ''}
+              <label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">描边 <input type="color" id="clrStroke" value="${el.textStrokeColor || '#000000'}" style="width:24px; height:22px; border:none; background:none; cursor:pointer;"/></label>
+            </div>
+            <div class="swatch-row mb-3">${COLOR_SWATCHES.map(c => `<button class="swatch ${el.textColor1?.toLowerCase() === c.toLowerCase() ? 'active' : ''}" data-text-swatch="${c}" style="background:${c};"></button>`).join('')}</div>
+            <div class="option-grid-2 mb-2.5">
+              <div><div class="section-label"><span>字号</span><span>${el.fontSize}px</span></div><input type="range" id="rngFs" class="clean-range" min="12" max="54" value="${el.fontSize || 20}" /></div>
+              <div><div class="section-label"><span>字距</span><span>${el.letterSpacing ?? 0}</span></div><input type="range" id="rngLs" class="clean-range" min="-2" max="10" step="0.5" value="${el.letterSpacing ?? 0}" /></div>
+              <div><div class="section-label"><span>行高</span><span>${el.lineHeight ?? 1.45}</span></div><input type="range" id="rngLh" class="clean-range" min="1.0" max="2.2" step="0.05" value="${el.lineHeight ?? 1.45}" /></div>
+              <div><div class="section-label"><span>描边</span><span>${el.textStrokeWidth || 0}</span></div><input type="range" id="rngSw" class="clean-range" min="0" max="3" step="0.3" value="${el.textStrokeWidth || 0}" /></div>
+            </div>
+            <div class="flex gap-1.5 mb-2">
+              ${[['left','左对齐'], ['center','居中'], ['right','右对齐']].map(([a, n]) => `<button class="pick-tile flex-1 ${el.align === a ? 'active' : ''}" data-align="${a}" style="white-space:nowrap;">${n}</button>`).join('')}
+              <button class="pick-tile ${el.fontWeight >= 800 ? 'active' : ''}" id="btnToggleBold" style="padding:6px 10px; flex-direction:row; white-space:nowrap;">B</button>
+              <button class="pick-tile ${el.italic ? 'active' : ''}" id="btnToggleItalic" style="padding:6px 10px; flex-direction:row; white-space:nowrap;"><i>I</i></button>
+            </div>
+            <div class="flex gap-1.5">
+              ${[['none','无影'], ['soft','柔影'], ['hard','硬影'], ['neon','微光'], ['crimson','暗红']].map(([s, n]) => `<button class="pick-tile flex-1 ${(el.textShadow || 'none') === s ? 'active' : ''}" data-tshadow="${s}">${n}</button>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label"><span>中文字体 · 8 款</span><button id="btnImportFont" class="mini-icon-btn" style="padding:2px 8px;">+ 导入字体</button></div>
+            <div class="option-grid-2">
+              ${FONTS.filter(f => f.group === '中文').map(f => `<button class="font-card ${el.fontId === f.id ? 'active' : ''}" data-font="${f.id}"><span style="font-size:10.5px; color:var(--ink-3);">${f.name}</span><span style="font-family:${f.family}; font-weight:${f.defaultWeight}; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.sample}</span></button>`).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="section-label"><span>English Fonts · 10</span></div>
+            <div class="option-grid-2">
+              ${FONTS.filter(f => f.group === 'English').map(f => `<button class="font-card ${el.fontId === f.id ? 'active' : ''}" data-font="${f.id}"><span style="font-size:10.5px; color:var(--ink-3);">${f.name}</span><span style="font-family:${f.family}; font-weight:${f.defaultWeight}; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.sample}</span></button>`).join('')}
+            </div>
+          </div>
+          ${appState.customFonts.length ? `<div><div class="section-label"><span>已导入字体</span></div><div class="option-grid-2">${appState.customFonts.map(f => `<button class="font-card ${el.fontId === f.id ? 'active' : ''}" data-font="${f.id}"><span style="font-size:10.5px; color:var(--ink-3);">${escapeHtml(f.name)}</span><span style="font-family:${f.family}; font-size:13.5px;">Custom 20:00</span></button>`).join('')}</div></div>` : ''}
+        `;
+
+        body.querySelectorAll('[data-pick-el]').forEach(b => b.addEventListener('click', () => { uiState.selectedElId = b.dataset.pickEl; renderEditorCanvas(); renderInspector(); }));
+        body.querySelectorAll('[data-tmode]').forEach(b => b.addEventListener('click', () => { el.textColorMode = b.dataset.tmode; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#clrText1')?.addEventListener('input', e => { el.textColor1 = e.target.value; renderEditorCanvas(); });
+        body.querySelector('#clrText2')?.addEventListener('input', e => { el.textColor2 = e.target.value; renderEditorCanvas(); });
+        body.querySelector('#clrStroke')?.addEventListener('input', e => { el.textStrokeColor = e.target.value; renderEditorCanvas(); });
+        body.querySelectorAll('[data-text-swatch]').forEach(b => b.addEventListener('click', () => { el.textColor1 = b.dataset.textSwatch; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#rngFs')?.addEventListener('input', e => { el.fontSize = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelector('#rngLs')?.addEventListener('input', e => { el.letterSpacing = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelector('#rngLh')?.addEventListener('input', e => { el.lineHeight = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelector('#rngSw')?.addEventListener('input', e => { el.textStrokeWidth = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelectorAll('[data-align]').forEach(b => b.addEventListener('click', () => { el.align = b.dataset.align; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#btnToggleBold')?.addEventListener('click', () => { el.fontWeight = el.fontWeight >= 800 ? 400 : 800; renderEditorCanvas(); renderInspector(); });
+        body.querySelector('#btnToggleItalic')?.addEventListener('click', () => { el.italic = !el.italic; renderEditorCanvas(); renderInspector(); });
+        body.querySelectorAll('[data-tshadow]').forEach(b => b.addEventListener('click', () => { el.textShadow = b.dataset.tshadow; renderEditorCanvas(); renderInspector(); }));
+        body.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => { pushUndo(); el.fontId = b.dataset.font; const meta = FONTS.find(x => x.id === el.fontId); if (meta) el.fontWeight = meta.defaultWeight; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#btnImportFont')?.addEventListener('click', () => document.getElementById('fileFontUpload').click());
+      }
+
+      else if (tab === 'stickers') {
+        const curEl = getSelectedEl();
+        body.innerHTML = `
+          <div style="padding:12px; border-radius:12px; background:var(--bg-subtle); border:1px solid var(--line); display:flex; flex-direction:column; gap:9px;">
+            <div class="section-label" style="margin-bottom:0;"><span>相册图片 / GIF 表情包</span></div>
+            <button id="btnUploadStickerImg" class="btn btn-primary">+ 上传图片或 GIF</button>
+            ${curEl && curEl.type === 'image' ? `
+              <div class="option-grid-4">${PHOTO_FRAMES.map(f => `<button class="pick-tile ${(curEl.frame||'rounded')===f.id?'active':''}" data-photo-frame="${f.id}">${f.name}</button>`).join('')}</div>
+            ` : `<div style="font-size:11px; color:var(--ink-3);">支持圆角、圆形、心形、星形、拍立得、邮票与贴纸白边裁切</div>`}
+          </div>
+          <div>
+            <div class="section-label"><span>清新画廊贴纸</span></div>
+            <div class="option-grid-4">${VECTOR_STICKERS.filter(s => s.pack === '清新').map(s => `<button class="pick-tile" data-add-stk="${s.id}" style="padding:7px 4px;"><div style="width:40px; height:40px;">${s.svg}</div><span style="font-size:10.5px;">${s.name}</span></button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="section-label"><span>暗奢邪恶徽章</span></div>
+            <div class="option-grid-4">${VECTOR_STICKERS.filter(s => s.pack === '邪恶').map(s => `<button class="pick-tile" data-add-stk="${s.id}" style="padding:7px 4px;"><div style="width:40px; height:40px;">${s.svg}</div><span style="font-size:10.5px;">${s.name}</span></button>`).join('')}</div>
+          </div>
+          <div>
+            <div class="section-label">
+              <span>Emoji 表情</span>
+              <div class="flex gap-1">${Object.keys(EMOJI_GROUPS).map(g => `<button class="pick-tile ${uiState.emojiGroup === g ? 'active' : ''}" data-egroup="${g}" style="padding:2px 7px; font-size:10.5px;">${g}</button>`).join('')}</div>
+            </div>
+            <div class="grid grid-cols-8 gap-1 mb-2">${EMOJI_GROUPS[uiState.emojiGroup].map(em => `<button class="pick-tile" data-add-emoji="${em}" style="font-size:18px; padding:5px 0;">${em}</button>`).join('')}</div>
+            <div class="flex gap-1.5">
+              <input type="text" id="inpCustomEmoji" class="field-input" placeholder="输入自定义 Emoji 或短签..." />
+              <button id="btnAddCustomEmoji" class="btn">添加</button>
+            </div>
+          </div>
+        `;
+        body.querySelector('#btnUploadStickerImg').addEventListener('click', () => document.getElementById('fileImageUpload').click());
+        body.querySelectorAll('[data-photo-frame]').forEach(b => b.addEventListener('click', () => { if (curEl && curEl.type === 'image') { curEl.frame = b.dataset.photoFrame; renderEditorCanvas(); renderInspector(); } }));
+        body.querySelectorAll('[data-add-stk]').forEach(b => b.addEventListener('click', () => addStickerLayer({ type: 'sticker', stickerId: b.dataset.addStk, w: 74 })));
+        body.querySelectorAll('[data-egroup]').forEach(b => b.addEventListener('click', () => { uiState.emojiGroup = b.dataset.egroup; renderInspector(); }));
+        body.querySelectorAll('[data-add-emoji]').forEach(b => b.addEventListener('click', () => addStickerLayer({ type: 'emoji', emoji: b.dataset.addEmoji, w: 62 })));
+        body.querySelector('#btnAddCustomEmoji').addEventListener('click', () => { const v = body.querySelector('#inpCustomEmoji').value.trim(); if (v) addStickerLayer({ type: 'emoji', emoji: v.slice(0, 6), w: 62 }); });
+      }
+
+      else if (tab === 'bg') {
+        const bg = rem.bg;
+        body.innerHTML = `
+          <div class="flex gap-1.5">${[['gradient','柔雾渐变'], ['solid','纯粹单色'], ['image','相册图片']].map(([t, n]) => `<button class="pick-tile flex-1 ${bg.type === t ? 'active' : ''}" data-bgtype="${t}">${n}</button>`).join('')}</div>
+          ${bg.type === 'image' ? `
+            <div class="flex flex-col gap-3" style="padding:12px; border-radius:12px; background:var(--bg-subtle);">
+              <button id="btnUploadBgImg" class="btn btn-primary">+ 从相册选择背景图</button>
+              <div><div class="section-label"><span>高斯模糊</span><span>${bg.blur || 0}px</span></div><input type="range" id="rngBgBlur" class="clean-range" min="0" max="20" value="${bg.blur || 0}" /></div>
+              <div><div class="section-label"><span>暗角压暗</span><span>${Math.round((bg.dim ?? 0.25)*100)}%</span></div><input type="range" id="rngBgDim" class="clean-range" min="0" max="80" value="${Math.round((bg.dim ?? 0.25)*100)}" /></div>
+            </div>
+          ` : `
+            <div>
+              <div class="section-label"><span>背景配色</span></div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">主色 <input type="color" id="clrBg1" value="${bg.color1 || '#F6F5F0'}" style="width:26px; height:24px; border:none; background:none; cursor:pointer;"/></label>
+                ${bg.type === 'gradient' ? `<label class="flex items-center gap-1.5 text-xs" style="color:var(--ink-2);">副色 <input type="color" id="clrBg2" value="${bg.color2 || '#E3ECE5'}" style="width:26px; height:24px; border:none; background:none; cursor:pointer;"/></label><div class="flex-1"><input type="range" id="rngBgAngle" class="clean-range" min="0" max="360" value="${bg.angle ?? 155}" /></div>` : ''}
+              </div>
+              <div class="swatch-row mb-3">${COLOR_SWATCHES.map(c => `<button class="swatch" data-bg-swatch="${c}" style="background:${c};"></button>`).join('')}</div>
+              <div class="section-label"><span>精选氛围渐变</span></div>
+              <div class="option-grid-3">${BG_GRADIENTS.map((g, i) => `<button class="pick-tile" data-bg-grad="${i}" style="padding:4px;"><div style="width:100%; height:28px; border-radius:6px; background:linear-gradient(${g.angle}deg, ${g.c1}, ${g.c2}); border:1px solid var(--line);"></div><span style="font-size:10.5px;">${g.name}</span></button>`).join('')}</div>
+            </div>
+          `}
+          <div>
+            <div class="section-label"><span>肌理叠层</span></div>
+            <div class="option-grid-3">${TEXTURES.map(tx => `<button class="pick-tile ${(bg.texture || 'none') === tx.id ? 'active' : ''}" data-tex="${tx.id}">${tx.name}</button>`).join('')}</div>
+          </div>
+        `;
+        body.querySelectorAll('[data-bgtype]').forEach(b => b.addEventListener('click', () => { bg.type = b.dataset.bgtype; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#clrBg1')?.addEventListener('input', e => { bg.color1 = e.target.value; renderEditorCanvas(); });
+        body.querySelector('#clrBg2')?.addEventListener('input', e => { bg.color2 = e.target.value; renderEditorCanvas(); });
+        body.querySelector('#rngBgAngle')?.addEventListener('input', e => { bg.angle = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelectorAll('[data-bg-swatch]').forEach(b => b.addEventListener('click', () => { bg.color1 = b.dataset.bgSwatch; renderEditorCanvas(); }));
+        body.querySelectorAll('[data-bg-grad]').forEach(b => b.addEventListener('click', () => { const g = BG_GRADIENTS[Number(b.dataset.bgGrad)]; bg.type = 'gradient'; bg.color1 = g.c1; bg.color2 = g.c2; bg.angle = g.angle; renderEditorCanvas(); renderInspector(); }));
+        body.querySelectorAll('[data-tex]').forEach(b => b.addEventListener('click', () => { bg.texture = b.dataset.tex; renderEditorCanvas(); renderInspector(); }));
+        body.querySelector('#btnUploadBgImg')?.addEventListener('click', () => document.getElementById('fileBgUpload').click());
+        body.querySelector('#rngBgBlur')?.addEventListener('input', e => { bg.blur = Number(e.target.value); renderEditorCanvas(); });
+        body.querySelector('#rngBgDim')?.addEventListener('input', e => { bg.dim = Number(e.target.value) / 100; renderEditorCanvas(); });
+      }
+    }
+
+    function addStickerLayer(extra) {
+      if (!uiState.draft) return;
+      pushUndo();
+      const maxZ = Math.max(15, ...uiState.draft.elements.map(e => e.z || 10));
+      const id = 'stk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      uiState.draft.elements.push({
+        id, x: 180 + Math.round((Math.random() - 0.5) * 80), y: 280 + Math.round((Math.random() - 0.5) * 80),
+        w: 72, scale: 1, rotation: Math.round((Math.random() - 0.5) * 14), z: maxZ + 1, opacity: 0.92, flipX: false, ...extra
+      });
+      uiState.selectedElId = id; renderEditorCanvas(); showToast('已添加至画布');
+    }
+
+    /* ============================================================
+       10. FULLSCREEN ALARM TAKEOVER & UNLOCK FLOW
+       ============================================================ */
+    function triggerFullscreenAlarm(reminder) {
+      if (!reminder) return;
+      if (uiState.alarmInterval) clearInterval(uiState.alarmInterval);
+      uiState.ringingReminder = JSON.parse(JSON.stringify(reminder));
+      uiState.checkedLines = new Set();
+      uiState.countdownTotal = Number(reminder.unlock?.countdownSec ?? 5);
+      uiState.countdownLeft = uiState.countdownTotal;
+      uiState.tempMuteLeft = 0;
+
+      const overlay = document.getElementById('alarmOverlay'), fullBg = document.getElementById('alarmFullBg'), bg = reminder.bg || {};
+      let bgHtml = `<div style="position:absolute; inset:0; background:${buildBgStyle(bg)};"></div>`;
+      if (bg.type === 'image' && bg.imageUrl) {
+        bgHtml += `<div style="position:absolute; inset:0; background-image:url('${bg.imageUrl}'); background-size:cover; background-position:center; filter:blur(${bg.blur || 0}px); transform:scale(1.06);"></div>`;
+        bgHtml += `<div style="position:absolute; inset:0; background:rgba(0,0,0,${bg.dim ?? 0.25});"></div>`;
+      }
+      if (bg.texture && bg.texture !== 'none') bgHtml += `<div class="tex-${bg.texture}" style="position:absolute; inset:0;"></div>`;
+      fullBg.innerHTML = bgHtml;
+
+      document.getElementById('btnTempMute').classList.toggle('hidden', !reminder.unlock?.allowTempMute);
+      document.getElementById('btnAlarmSnooze').classList.toggle('hidden', !reminder.unlock?.allowSnooze);
+      document.getElementById('tempMuteLabel').textContent = '静音 30s';
+      document.getElementById('alarmSoundStatus').textContent = 'RINGING';
+
+      overlay.classList.add('active');
+      fitAlarmStage();
+      renderAlarmPosterAndDock();
+      SoundEngine.startRing(reminder, false);
+
+      uiState.alarmInterval = setInterval(() => {
+        if (uiState.countdownLeft > 0) uiState.countdownLeft = Math.max(0, uiState.countdownLeft - 1);
+        if (uiState.tempMuteLeft > 0) {
+          uiState.tempMuteLeft = Math.max(0, uiState.tempMuteLeft - 1);
+          if (uiState.tempMuteLeft > 0) {
+            document.getElementById('tempMuteLabel').textContent = `已静音 ${uiState.tempMuteLeft}s`;
+            document.getElementById('alarmSoundStatus').textContent = 'MUTED';
+          } else {
+            document.getElementById('tempMuteLabel').textContent = '静音 30s';
+            document.getElementById('alarmSoundStatus').textContent = 'RINGING';
+            SoundEngine.unmute(uiState.ringingReminder?.volume ?? 0.72);
+          }
+        }
+        updateUnlockDockUI();
+      }, 1000);
+    }
+
+    function fitAlarmStage() {
+      const host = document.getElementById('alarmStageHost'), stage = document.getElementById('alarmStage');
+      if (!host || !stage) return;
+      const scale = Math.min(window.innerWidth / CANVAS_W, Math.max(320, window.innerHeight - 160) / CANVAS_H, 1.32);
+      host.style.width = Math.round(CANVAS_W * scale) + 'px';
+      host.style.height = Math.round(CANVAS_H * scale) + 'px';
+      host.style.marginTop = '-40px';
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    function renderAlarmPosterAndDock() {
+      const rem = uiState.ringingReminder; if (!rem) return;
+      const stage = document.getElementById('alarmStage');
+      renderPosterStage(stage, rem, 'alarm', { checkedLines: uiState.checkedLines });
+      stage.querySelectorAll('[data-check-line]').forEach(row => row.addEventListener('click', () => {
+        const idx = Number(row.dataset.checkLine);
+        if (uiState.checkedLines.has(idx)) { uiState.checkedLines.delete(idx); SoundEngine.playClick(520); }
+        else { uiState.checkedLines.add(idx); SoundEngine.playClick(840); }
+        renderAlarmPosterAndDock();
+      }));
+      updateUnlockDockUI();
+    }
+
+    function updateUnlockDockUI() {
+      const rem = uiState.ringingReminder; if (!rem) return;
+      const now = new Date();
+      document.getElementById('alarmLiveTime').textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+      const lines = getBodyLines(rem.elements.find(e => e.id === 'body')?.text || '');
+      const needCheck = !!rem.unlock?.checklistRequired && lines.length > 0;
+      const checkedCount = uiState.checkedLines.size;
+      const allChecked = !needCheck || checkedCount >= lines.length;
+      const cdDone = uiState.countdownLeft <= 0;
+
+      const pct = uiState.countdownTotal > 0 ? Math.round(((uiState.countdownTotal - uiState.countdownLeft) / uiState.countdownTotal) * 100) : 100;
+      document.getElementById('unlockCountdownBar').style.width = pct + '%';
+
+      document.getElementById('unlockCountdownText').textContent = !cdDone
+        ? (appState.theme === 'wicked' ? `契约审阅 · ${String(uiState.countdownLeft).padStart(2,'0')}s` : `阅读倒计时 · ${String(uiState.countdownLeft).padStart(2,'0')}s`)
+        : '阅读倒计时已完成';
+
+      document.getElementById('unlockChecklistBadge').textContent = needCheck ? `${checkedCount} / ${lines.length} 已确认` : '直接解锁';
+
+      const btn = document.getElementById('btnAlarmDismiss');
+      if (cdDone && allChecked) {
+        btn.disabled = false; btn.classList.remove('locked'); btn.classList.add('ready');
+        btn.textContent = appState.theme === 'wicked' ? '契约已确认 · 停止响铃' : '我已看清 · 关闭提醒';
+      } else {
+        btn.disabled = true; btn.classList.add('locked'); btn.classList.remove('ready');
+        if (!cdDone && !allChecked) btn.textContent = `等待 ${uiState.countdownLeft}s · 勾选剩余 ${lines.length - checkedCount} 项`;
+        else if (!cdDone) btn.textContent = `阅读倒计时 ${uiState.countdownLeft}s`;
+        else btn.textContent = `请点击画面勾选剩余 ${lines.length - checkedCount} 项`;
+      }
+    }
+
+    function dismissFullscreenAlarm(snoozeMin = 0) {
+      SoundEngine.stop();
+      if (uiState.alarmInterval) { clearInterval(uiState.alarmInterval); uiState.alarmInterval = null; }
+      const rem = uiState.ringingReminder; uiState.ringingReminder = null;
+      document.getElementById('alarmOverlay').classList.remove('active');
+      if (snoozeMin > 0 && rem) {
+        if (uiState.snoozeTimeout) clearTimeout(uiState.snoozeTimeout);
+        uiState.snoozeTimeout = setTimeout(() => triggerFullscreenAlarm(rem), snoozeMin * 60 * 1000);
+        showToast(`已延后 ${snoozeMin} 分钟再次提醒`);
+      } else {
+        SoundEngine.playDoneChime();
+        showToast(appState.theme === 'wicked' ? '契约已签，立刻行动' : '已完成确认');
+      }
+    }
+
+    /* ============================================================
+       11. THEME, GUARD MODE & SCHEDULER
+       ============================================================ */
+    function applyTheme(theme) {
+      appState.theme = theme;
+      document.getElementById('appShell').setAttribute('data-theme', theme);
+      const metaC = document.getElementById('metaThemeColor'); if (metaC) metaC.setAttribute('content', theme === 'wicked' ? '#08080A' : '#F4F3EE');
+      document.getElementById('themeFreshBtn').classList.toggle('active', theme === 'fresh');
+      document.getElementById('themeWickedBtn').classList.toggle('active', theme === 'wicked');
+
+      const badge = document.getElementById('brandBadge');
+      const sub = document.getElementById('brandSub');
+      const tag = document.getElementById('heroMoodTag');
+      if (theme === 'wicked') {
+        badge.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9L3 4l5 2.5M19 9l2-5-5 2.5"/><circle cx="12" cy="13" r="6.5"/><circle cx="12" cy="13" r="1.5" fill="#C0263B" stroke="none"/></svg>`;
+        sub.textContent = '暗契';
+        tag.textContent = 'DARK CONTRACT';
+      } else {
+        badge.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/><circle cx="12" cy="12" r="1.2" fill="#3A6652" stroke="none"/></svg>`;
+        sub.textContent = '晨雾';
+        tag.textContent = 'QUIET REMINDER';
+      }
+      Storage.save(appState);
+      if (uiState.view === 'home') updateNextAlarmHint();
+    }
+
+    async function toggleGuardMode() {
+      SoundEngine.ensureCtx(); SoundEngine.playClick(640);
+      uiState.guardActive = !uiState.guardActive;
+      const dot = document.getElementById('guardDot'), label = document.getElementById('guardLabel');
+      if (uiState.guardActive) {
+        dot.style.background = 'var(--accent)';
+        label.textContent = '守护中';
+        if ('wakeLock' in navigator) try { uiState.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+        showToast('已解锁音频并保持常亮');
+      } else {
+        dot.style.background = 'var(--ink-3)';
+        label.textContent = '响铃守护';
+        if (uiState.wakeLock) { try { await uiState.wakeLock.release(); } catch (e) {} uiState.wakeLock = null; }
+        showToast('已关闭常亮守护');
+      }
+    }
+
+    function startClockScheduler() {
+      const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      const tick = () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0'), ss = String(now.getSeconds()).padStart(2,'0');
+        const cEl = document.getElementById('homeLiveClock'), sEl = document.getElementById('homeLiveSec'), dEl = document.getElementById('homeLiveDate');
+        if (cEl) cEl.textContent = `${hh}:${mm}`;
+        if (sEl) sEl.textContent = ss;
+        if (dEl) dEl.textContent = `${MONTHS[now.getMonth()]} ${now.getDate()} · 周${WEEKDAYS[now.getDay()]}`;
+
+        const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()} ${hh}:${mm}`;
+        if (ss === '00' && uiState.lastTriggeredMinute !== minuteKey && !uiState.ringingReminder) {
+          const hit = appState.reminders.find(r => r.enabled && r.time === `${hh}:${mm}` && (!r.repeat.length || r.repeat.includes(now.getDay())));
+          if (hit) { uiState.lastTriggeredMinute = minuteKey; triggerFullscreenAlarm(hit); }
+        }
+      };
+      tick(); setInterval(tick, 1000);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg; box.classList.add('show');
+      clearTimeout(box._t); box._t = setTimeout(() => box.classList.remove('show'), 2000);
+    }
+
+    /* ============================================================
+       12. EVENTS & FILE UPLOADS
+       ============================================================ */
+    document.querySelectorAll('[data-set-theme]').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme)));
+    document.getElementById('btnGuardToggle').addEventListener('click', toggleGuardMode);
+
+    document.getElementById('btnQuick10s').addEventListener('click', () => {
+      SoundEngine.ensureCtx();
+      const target = appState.reminders.find(r => r.enabled) || appState.reminders[0];
+      if (!target) return showToast('请先新建一条提醒');
+      if (uiState.simTimerId) clearInterval(uiState.simTimerId);
+      uiState.simSecondsLeft = 10;
+      const badge = document.getElementById('sim10sBadge');
+      badge.classList.remove('hidden'); badge.textContent = '· 10s 后触发';
+      showToast('10 秒后将触发全屏提醒');
+      uiState.simTimerId = setInterval(() => {
+        uiState.simSecondsLeft--;
+        if (uiState.simSecondsLeft <= 0) {
+          clearInterval(uiState.simTimerId); uiState.simTimerId = null;
+          badge.classList.add('hidden'); triggerFullscreenAlarm(target);
+        } else badge.textContent = `· ${uiState.simSecondsLeft}s 后触发`;
+      }, 1000);
+    });
+
+    document.getElementById('btnCreateReminder').addEventListener('click', () => {
+      const rem = makeDefaultReminder({ time: '20:00' });
+      if (appState.theme === 'wicked') {
+        applyTemplateToReminder(rem, BUILTIN_TEMPLATES[4], false);
+        rem.elements.find(e => e.id === 'title').text = '20:00 · 别再拖延';
+        rem.elements.find(e => e.id === 'body').text = '立刻放下手机，兑现今晚承诺\n完成最重要的核心任务\n喝一杯水保持清醒';
+      }
+      appState.reminders.unshift(rem); Storage.save(appState); openEditor(rem.id);
+    });
+
+    document.getElementById('reminderList').addEventListener('click', (e) => {
+      const actEl = e.target.closest('[data-action]'); if (!actEl) return;
+      const { action, id } = actEl.dataset;
+      const rem = appState.reminders.find(r => r.id === id); if (!rem) return;
+      if (action === 'toggle') { rem.enabled = !rem.enabled; Storage.save(appState); renderHome(); }
+      else if (action === 'edit') openEditor(id);
+      else if (action === 'ring') { SoundEngine.ensureCtx(); triggerFullscreenAlarm(rem); }
+      else if (action === 'dup') { const cp = JSON.parse(JSON.stringify(rem)); cp.id = 'rem_' + Date.now(); appState.reminders.unshift(cp); Storage.save(appState); renderHome(); showToast('已复制'); }
+      else if (action === 'del') { appState.reminders = appState.reminders.filter(r => r.id !== id); Storage.save(appState); renderHome(); showToast('已删除'); }
+    });
+
+    document.getElementById('btnBackHome').addEventListener('click', closeEditor);
+    document.getElementById('btnUndo').addEventListener('click', undoDraft);
+    document.getElementById('btnSaveEditor').addEventListener('click', saveDraft);
+    document.getElementById('btnTestFromEditor').addEventListener('click', () => { SoundEngine.ensureCtx(); if (uiState.draft) triggerFullscreenAlarm(uiState.draft); });
+
+    document.getElementById('btnSelectTitle').addEventListener('click', () => { uiState.selectedElId = 'title'; renderEditorCanvas(); renderInspector(); });
+    document.getElementById('btnSelectBody').addEventListener('click', () => { uiState.selectedElId = 'body'; renderEditorCanvas(); renderInspector(); });
+    document.getElementById('btnCenterX').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.x = CANVAS_W / 2; renderEditorCanvas(); });
+    document.getElementById('btnResetRot').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.rotation = 0; renderEditorCanvas(); });
+    document.getElementById('btnLayerUp').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.z = (el.z || 10) + 2; renderEditorCanvas(); });
+    document.getElementById('btnLayerDown').addEventListener('click', () => { const el = getSelectedEl(); if (!el) return; pushUndo(); el.z = Math.max(1, (el.z || 10) - 2); renderEditorCanvas(); });
+
+    document.getElementById('inspectorTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]'); if (!btn) return;
+      uiState.inspectorTab = btn.dataset.tab;
+      if (uiState.drawerCollapsed) { uiState.drawerCollapsed = false; document.getElementById('inspectorPanel').classList.remove('collapsed'); setTimeout(fitEditorCanvas, 260); }
+      renderInspector();
+    });
+    document.getElementById('drawerToggleBar').addEventListener('click', () => {
+      uiState.drawerCollapsed = !uiState.drawerCollapsed;
+      document.getElementById('inspectorPanel').classList.toggle('collapsed', uiState.drawerCollapsed);
+      setTimeout(fitEditorCanvas, 260);
+    });
+
+    document.getElementById('btnTempMute').addEventListener('click', () => {
+      if (uiState.tempMuteLeft > 0) {
+        uiState.tempMuteLeft = 0; SoundEngine.unmute(uiState.ringingReminder?.volume ?? 0.72);
+        document.getElementById('tempMuteLabel').textContent = '静音 30s'; document.getElementById('alarmSoundStatus').textContent = 'RINGING';
+      } else {
+        uiState.tempMuteLeft = 30; SoundEngine.tempMute(30);
+        document.getElementById('tempMuteLabel').textContent = '已静音 30s'; document.getElementById('alarmSoundStatus').textContent = 'MUTED';
+      }
+    });
+    document.getElementById('btnAlarmDismiss').addEventListener('click', () => { if (!document.getElementById('btnAlarmDismiss').disabled) dismissFullscreenAlarm(0); });
+    document.getElementById('btnAlarmSnooze').addEventListener('click', () => dismissFullscreenAlarm(5));
+
+    document.getElementById('fileImageUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { addStickerLayer({ type: 'image', imageUrl: reader.result, frame: 'polaroid', w: 120, h: 120 }); renderInspector(); };
+      reader.readAsDataURL(file); e.target.value = '';
+    });
+    document.getElementById('fileBgUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file || !uiState.draft) return;
+      const reader = new FileReader();
+      reader.onload = () => { pushUndo(); uiState.draft.bg.type = 'image'; uiState.draft.bg.imageUrl = reader.result; renderEditorCanvas(); renderInspector(); showToast('已设置背景图'); };
+      reader.readAsDataURL(file); e.target.value = '';
+    });
+    document.getElementById('fileFontUpload').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const buf = await file.arrayBuffer(), fontName = 'CustomFont_' + Date.now(), label = file.name.replace(/\.[^.]+$/, '').slice(0, 14);
+        const face = new FontFace(fontName, buf); await face.load(); document.fonts.add(face);
+        const meta = { id: 'cf_' + Date.now(), name: label, family: `'${fontName}', sans-serif` };
+        appState.customFonts.push(meta);
+        const el = getSelectedEl(); if (el && (el.type === 'title' || el.type === 'body')) el.fontId = meta.id;
+        renderEditorCanvas(); renderInspector(); showToast(`已导入字体「${label}」`);
+      } catch (err) { showToast('请选择 .ttf / .otf / .woff2 字体文件'); }
+      e.target.value = '';
+    });
+    document.getElementById('fileAudioUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file || !uiState.draft) return;
+      const reader = new FileReader();
+      reader.onload = () => { uiState.draft.customAudioUrl = reader.result; uiState.draft.customAudioName = file.name; uiState.draft.ringtone = 'custom'; renderInspector(); SoundEngine.startRing(uiState.draft, true); showToast('已导入自定义提示音'); };
+      reader.readAsDataURL(file); e.target.value = '';
+    });
+
+    window.addEventListener('resize', () => {
+      if (uiState.view === 'editor') fitEditorCanvas();
+      if (uiState.ringingReminder) fitAlarmStage();
+    });
+
+    async function init() {
+      const saved = await Storage.load();
+      if (saved && Array.isArray(saved.reminders) && saved.reminders.length) appState = { ...appState, ...saved };
+      else { appState.reminders = buildStarterReminders(); Storage.save(appState); }
+      applyTheme(appState.theme || 'fresh');
+      renderHome();
+      startClockScheduler();
+    }
+    init();
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+  })();
+  </script>
+</body>
+</html>
